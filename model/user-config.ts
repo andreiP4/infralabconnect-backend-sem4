@@ -1,6 +1,6 @@
 import { RowDataPacket } from "mysql2";
 
-export interface UserConfig extends RowDataPacket {
+export interface UserConfigFile extends RowDataPacket {
   certificateAuthority: string;
   privateKey: string;
   certificate: string;

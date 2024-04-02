@@ -7,7 +7,7 @@ import { Config } from "../model/config";
 import fs from "fs";
 import path from "path";
 import { RowDataPacket } from "mysql2";
-import { UserConfig } from "../model/user-config";
+import { UserConfigFile } from "../model/user-config";
 
 const router = express.Router();
 
@@ -111,7 +111,7 @@ router.post("/get_file", async (req: Request, res: Response) => {
         users.email = ?
     `;
 
-    connection.query<UserConfig[]>(query, [email], (err, rows) => {
+    connection.query<UserConfigFile[]>(query, [email], (err, rows) => {
       if (err) {
         console.error(err);
         return res.status(500).send("Error querying database");
@@ -133,35 +133,15 @@ router.post("/get_file", async (req: Request, res: Response) => {
         protocol,
       } = rows[0];
 
-      const openvpnConfig = `dev ${devMode}
-        persist-tun
-        persist-key
-        data-ciphers ${dataCiphers}
-        data-ciphers-fallback ${dataCiphersFallback}
-        auth ${digest}
-        tls-client
-        client
-        resolv-retry infinite
-        remote ###.###.###.### ${localPort} ${protocol}
-        nobind
-        verify-x509-name "${description}" name
-        auth-user-pass
-        remote-cert-tls server
-        explicit-exit-notify
-
-        <ca>
-        ${certificateAuthority}
-        </ca>
-        <cert>
-        ${certificate}
-        </cert>
-        <key>
-        ${privateKey}
-        </key>
-        key-direction 1
-        <tls-auth>
-        ${tlsStaticKey}
-        </tls-auth>`;
+      const openvpnConfig =
+        `dev ${devMode}\npersist-tun\npersist-key\n` +
+        `data-ciphers ${dataCiphers}\ndata-ciphers-fallback ${dataCiphersFallback}\n` +
+        `auth ${digest}\ntls-client\nclient\nresolv-retry infinite\n` +
+        `remote 145.220.75.91 ${localPort} ${protocol.toLowerCase()}\nnobind\n` +
+        `verify-x509-name "${description}" name\nauth-user-pass\nremote-cert-tls server\n` +
+        `explicit-exit-notify\n\n<ca>\n${certificateAuthority}</ca>\n<cert>\n` +
+        `${certificate}</cert>\n<key>\n${privateKey}</key>\nkey-direction 1\n` +
+        `<tls-auth>\n${tlsStaticKey}</tls-auth>`;
 
       const filePath = path.join(__dirname, "openvpn_config.ovpn");
       fs.writeFileSync(filePath, openvpnConfig);
