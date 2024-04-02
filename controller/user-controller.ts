@@ -88,8 +88,17 @@ router.post("/get_file", async (req: Request, res: Response) => {
     const query = `
     SELECT
         users.email,
-        ca.cert,
-        certificates.prvkey
+        ca.cert as certificateAuthority,
+        certificates.prvkey as privateKey,
+        certificates.cert as certificate,
+        certificates.descr as description,
+        openvpn_config.data_ciphers as dataCiphers,
+        openvpn_config.data_ciphers_fallback as dataCiphersFallback,
+        openvpn_config.tls as tlsStaticKey,
+        openvpn_config.dev_mode as devMode,
+        openvpn_config.digest as digest,
+        openvpn_config.localport as localPort,
+        openvpn_config.protocol as protocol
     FROM
         users
     INNER JOIN
@@ -110,32 +119,49 @@ router.post("/get_file", async (req: Request, res: Response) => {
       if (rows.length === 0) {
         return res.status(404).send("User not found");
       }
-      const { cert, prvkey, remote } = rows[0];
+      const {
+        certificateAuthority,
+        privateKey,
+        certificate,
+        description,
+        dataCiphers,
+        dataCiphersFallback,
+        tlsStaticKey,
+        devMode,
+        digest,
+        localPort,
+        protocol,
+      } = rows[0];
 
-      const openvpnConfig = `
-        dev tun
+      const openvpnConfig = `dev ${devMode}
         persist-tun
         persist-key
-        ncp-ciphers AES-128-GCM:AES-256-CBC
-        cipher AES-256-CBC
-        auth SHA256
+        data-ciphers ${dataCiphers}
+        data-ciphers-fallback ${dataCiphersFallback}
+        auth ${digest}
         tls-client
         client
         resolv-retry infinite
-        remote ${remote} 1195 udp
+        remote ###.###.###.### ${localPort} ${protocol}
+        nobind
+        verify-x509-name "${description}" name
         auth-user-pass
         remote-cert-tls server
         explicit-exit-notify
-        remote-random
+
         <ca>
-        ${cert}
+        ${certificateAuthority}
         </ca>
-        setenv CLIENT_CERT 0
+        <cert>
+        ${certificate}
+        </cert>
+        <key>
+        ${privateKey}
+        </key>
         key-direction 1
         <tls-auth>
-        ${prvkey}
-        </tls-auth>
-        `;
+        ${tlsStaticKey}
+        </tls-auth>`;
 
       const filePath = path.join(__dirname, "openvpn_config.ovpn");
       fs.writeFileSync(filePath, openvpnConfig);
