@@ -107,10 +107,10 @@ router.post("/get_file", async (req: Request, res: Response) => {
          console.error(err);
          return res.status(500).send("Error querying database");
        }
-       if (rows.length === 0) {
-         return res.status(404).send("User not found");
+       if (Array.isArray(rows) && rows.length === 0) {
+        return res.status(404).send("User not found");
        }
-       const { cert, prvkey, remote } = rows[0];
+       const { cert, prvkey, remote } = (rows as RowDataPacket[])[0];    
       
        const openvpnConfig = `
  dev tun
