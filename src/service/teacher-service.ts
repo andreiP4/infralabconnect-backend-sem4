@@ -1,4 +1,4 @@
-import { SSHConnection } from "../db/db";
+import { dbConnection } from "../db/db";
 import { User } from "../model/user";
 import { CertificateAuthority } from "../model/certificate-authority";
 import { Certificate } from "../model/certificate";
@@ -7,7 +7,7 @@ import { Config } from "../model/config";
 export class TeacherService {
   async getUsers(): Promise<User[]> {
     try {
-      const connection = await SSHConnection;
+      const connection = dbConnection;
       return new Promise((resolve, reject) => {
         connection.query<User[]>("SELECT * FROM users", (err, rows) => {
           if (err) {
@@ -24,7 +24,7 @@ export class TeacherService {
 
   async getCertificateAuthorities(): Promise<CertificateAuthority[]> {
     try {
-      const connection = await SSHConnection;
+      const connection = dbConnection;
       return new Promise((resolve, reject) => {
         connection.query<CertificateAuthority[]>(
           "SELECT * FROM ca",
@@ -44,7 +44,7 @@ export class TeacherService {
 
   async getCertificates(): Promise<Certificate[]> {
     try {
-      const connection = await SSHConnection;
+      const connection = dbConnection;
       return new Promise((resolve, reject) => {
         connection.query<Certificate[]>(
           "SELECT * FROM certificates",
@@ -64,7 +64,7 @@ export class TeacherService {
 
   async getOpenVpnConfigs(): Promise<Config[]> {
     try {
-      const connection = await SSHConnection;
+      const connection = dbConnection;
       return new Promise((resolve, reject) => {
         connection.query<Config[]>(
           "SELECT * FROM openvpn_config",
@@ -84,7 +84,7 @@ export class TeacherService {
 
   async getServerCerts(): Promise<User[]> {
     try {
-      const connection = await SSHConnection;
+      const connection = dbConnection;
       return new Promise((resolve, reject) => {
         connection.query<User[]>("SELECT * FROM server_certs", (err, rows) => {
           if (err) {

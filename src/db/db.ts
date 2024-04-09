@@ -1,5 +1,4 @@
 import mysql from "mysql2";
-import { Client } from "ssh2";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -12,13 +11,6 @@ type DbServerConfig = {
   database: string;
 };
 
-type TunnelConfig = {
-  host: string;
-  port: number;
-  username: string;
-  password: string;
-};
-
 const dbServer: DbServerConfig = {
   host: process.env.DB_HOST!,
   port: parseInt(process.env.DB_PORT!, 10),
@@ -27,39 +19,8 @@ const dbServer: DbServerConfig = {
   database: process.env.DB_NAME!,
 };
 
-const tunnelConfig: TunnelConfig = {
-  host: process.env.SSH_HOST!,
-  port: parseInt(process.env.SSH_PORT!, 10),
-  username: process.env.SSH_USERNAME!,
-  password: process.env.SSH_PASSWORD!,
-};
+// Directly create a connection to the database without SSH
+const dbConnection = mysql.createConnection(dbServer);
 
-const SSHConnection = new Promise<mysql.Connection>((resolve, reject) => {
-  const sshClient = new Client();
-  sshClient
-    .on("ready", () => {
-      sshClient.forwardOut(
-        dbServer.host,
-        dbServer.port,
-        dbServer.host,
-        dbServer.port,
-        (err, stream) => {
-          if (err) reject(err);
-          const updatedDbServer = {
-            ...dbServer,
-            stream,
-          };
-          const connection = mysql.createConnection(updatedDbServer);
-          connection.connect((error) => {
-            if (error) {
-              reject(error);
-            }
-            resolve(connection);
-          });
-        }
-      );
-    })
-    .connect(tunnelConfig);
-});
-
-export { SSHConnection };
+// Export the connection for use in other parts of your application
+export { dbConnection };
