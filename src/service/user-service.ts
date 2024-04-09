@@ -1,4 +1,4 @@
-import { SSHConnection } from "../db/db";
+import { dbConnection } from "../db/db";
 import fs from "fs";
 import path from "path";
 import { UserConfigFile } from "../model/user-config";
@@ -6,7 +6,7 @@ import { UserConfigFile } from "../model/user-config";
 export class UserService {
   async getFile(email: string): Promise<string> {
     try {
-      const connection = await SSHConnection;
+      const connection = dbConnection;
       const query = `
         SELECT
             users.email,
