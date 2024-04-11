@@ -6,7 +6,7 @@ import { UserConfigFile } from "../model/user-config";
 export class UserService {
   async getFile(email: string): Promise<string> {
     try {
-      const connection = dbConnection;
+      const connection = await dbConnection;
       const query = `
         SELECT
             users.email,
