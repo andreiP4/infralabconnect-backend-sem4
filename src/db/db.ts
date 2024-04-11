@@ -3,15 +3,7 @@
 
 // dotenv.config();
 
-// type DbServerConfig = {
-//   host: string;
-//   port: number;
-//   user: string;
-//   password: string;
-//   database: string;
-// };
-
-// const dbServer: DbServerConfig = {
+// const dbServer = {
 //   host: process.env.DB_HOST!,
 //   port: parseInt(process.env.DB_PORT!, 10),
 //   user: process.env.DB_USER!,
@@ -29,22 +21,7 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-type DbServerConfig = {
-  host: string;
-  port: number;
-  user: string;
-  password: string;
-  database: string;
-};
-
-type TunnelConfig = {
-  host: string;
-  port: number;
-  username: string;
-  password: string;
-};
-
-const dbServer: DbServerConfig = {
+const dbServer = {
   host: process.env.DB_HOST!,
   port: parseInt(process.env.DB_PORT!, 10),
   user: process.env.DB_USER!,
@@ -52,7 +29,7 @@ const dbServer: DbServerConfig = {
   database: process.env.DB_NAME!,
 };
 
-const tunnelConfig: TunnelConfig = {
+const tunnelConfig = {
   host: process.env.SSH_HOST!,
   port: parseInt(process.env.SSH_PORT!, 10),
   username: process.env.SSH_USERNAME!,
