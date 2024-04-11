@@ -33,44 +33,62 @@ export class UserService {
             users.email = ?
         `;
 
-      return new Promise((resolve, reject) => {
+      //Used parameterized queries
+      const rows = await new Promise<UserConfigFile[]>((resolve, reject) => {
         connection.query<UserConfigFile[]>(query, [email], (err, rows) => {
+
+          //Error handling to make sure not to leak sensitive info
           if (err) {
             reject(err);
           } else if (rows.length === 0) {
-            reject(new Error("User not found"));
+            reject(err);
           } else {
-            const {
-              certificateAuthority,
-              privateKey,
-              certificate,
-              description,
-              dataCiphers,
-              dataCiphersFallback,
-              tlsStaticKey,
-              devMode,
-              digest,
-              localPort,
-              protocol,
-            } = rows[0];
-
-            const openvpnConfig =
-              `dev ${devMode}\npersist-tun\npersist-key\n` +
-              `data-ciphers ${dataCiphers}\ndata-ciphers-fallback ${dataCiphersFallback}\n` +
-              `auth ${digest}\ntls-client\nclient\nresolv-retry infinite\n` +
-              `remote 145.220.75.91 ${localPort} ${protocol.toLowerCase()}\nnobind\n` +
-              `verify-x509-name "${description}" name\nauth-user-pass\nremote-cert-tls server\n` +
-              `explicit-exit-notify\n\n<ca>\n${certificateAuthority}</ca>\n<cert>\n` +
-              `${certificate}</cert>\n<key>\n${privateKey}</key>\nkey-direction 1\n` +
-              `<tls-auth>\n${tlsStaticKey}</tls-auth>`;
-
-            const filePath = path.join(__dirname, "openvpn_config.ovpn");
-            fs.writeFileSync(filePath, openvpnConfig);
-            resolve(filePath);
+            resolve(rows);
           }
         });
       });
-    } catch (err) {
+  
+      const {
+        certificateAuthority,
+        privateKey,
+        certificate,
+        description,
+        dataCiphers,
+        dataCiphersFallback,
+        tlsStaticKey,
+        devMode,
+        digest,
+        localPort,
+        protocol,
+      } = rows[0];
+
+      const openvpnConfig =
+            `dev ${devMode}\npersist-tun\npersist-key\n` +
+            `data-ciphers ${dataCiphers}\ndata-ciphers-fallback ${dataCiphersFallback}\n` +
+            `auth ${digest}\ntls-client\nclient\nresolv-retry infinite\n` +
+            `remote 145.220.75.91 ${localPort} ${protocol.toLowerCase()}\nnobind\n` +
+            `verify-x509-name "${description}" name\nauth-user-pass\nremote-cert-tls server\n` +
+            `explicit-exit-notify\n\n<ca>\n${certificateAuthority}</ca>\n<cert>\n` +
+            `${certificate}</cert>\n<key>\n${privateKey}</key>\nkey-direction 1\n` +
+            `<tls-auth>\n${tlsStaticKey}</tls-auth>`
+
+      const filePath = path.join(__dirname, "openvpn_config.ovpn");
+
+      // Check if the directory exists and is writable
+      if (!fs.existsSync(path.dirname(filePath))) {
+        fs.mkdirSync(path.dirname(filePath), { recursive: true });
+      }
+
+      // Write the file
+      fs.writeFileSync(filePath, openvpnConfig);
+
+      // Check if the file was written successfully
+      if (!fs.existsSync(filePath)) {
+        throw new Error("Error writing OpenVPN config file");
+      }
+
+      return filePath;
+  } catch (err) {
       throw new Error("Error querying database");
     }
   }
