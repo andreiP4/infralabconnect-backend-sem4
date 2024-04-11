@@ -4,6 +4,7 @@ import { CertificateAuthority } from "../model/certificate-authority";
 import { Certificate } from "../model/certificate";
 import { Config } from "../model/config";
 import { ResultSetHeader } from "mysql2";
+import { UserConfigFile } from "../model/user-config";
 
 export class TeacherService {
   async getUsers(): Promise<User[]> {
@@ -119,119 +120,46 @@ export class TeacherService {
     }
   }
 
-  async updateServerCerts(refid: string, descr: string) {
+  async teacherTable(): Promise<string> {
     try {
       const connection = await dbConnection;
-      const sql = "UPDATE server_certs SET descr = ? WHERE refid = ?";
-      const data = [refid, descr];
-      return new Promise((resolve, reject) => {
-        connection.query(sql, data, (error, results) => {
-          if (error) {
-            reject(error);
-          } else {
-            resolve(results);
-          }
-        });
-      });
-    } catch (err) {
-      throw new Error("Error updating server_certs");
-    }
-  }
+      const query = `
+        SELECT
+            users.email,
+            ca.cert as certificateAuthority,
+            certificates.prvkey as privateKey,
+            certificates.cert as certificate,
+            certificates.descr as description,
+            openvpn_config.data_ciphers as dataCiphers,
+            openvpn_config.data_ciphers_fallback as dataCiphersFallback,
+            openvpn_config.tls as tlsStaticKey,
+            openvpn_config.dev_mode as devMode,
+            openvpn_config.digest as digest,
+            openvpn_config.localport as localPort,
+            openvpn_config.protocol as protocol
+        FROM
+            users
+        INNER JOIN
+            openvpn_config ON users.vpnid = openvpn_config.vpnid
+        INNER JOIN
+            ca ON openvpn_config.caref = ca.refid
+        INNER JOIN
+            certificates ON openvpn_config.description = certificates.descr
+        `;
 
-  async updateCertificateAuthority(
-    refid: string,
-    descr: string,
-    serial: string,
-    cert: string,
-    prvkey: string,
-    trust: string,
-    randomserial: string
-  ) {
-    try {
-      const connection = await dbConnection;
-      const sql =
-        "UPDATE ca SET descr = ?, serial = ?, cert = ?, prvkey = ?, trust = ?, randomserial = ? WHERE refid = ?";
-      const data = [descr, serial, cert, prvkey, trust, randomserial, refid];
       return new Promise((resolve, reject) => {
-        connection.query(sql, data, (error, results) => {
-          if (error) {
-            reject(error);
+        connection.query<UserConfigFile[]>(query, (err, rows) => {
+          if (err) {
+            reject(err);
+          } else if (rows.length === 0) {
+            reject(new Error("User not found"));
           } else {
-            resolve(results);
+            resolve(JSON.stringify(rows));
           }
         });
       });
     } catch (err) {
-      throw new Error("Error updating certificate authority");
-    }
-  }
-
-  async updateCertificate(
-    descr: string,
-    type: string,
-    cert: string,
-    prvkey: string
-  ) {
-    try {
-      const connection = await dbConnection;
-      const sql =
-        "UPDATE certificates SET type = ?, cert = ?, descr = ? WHERE prvkey = ?";
-      const data = [type, cert, prvkey, descr];
-      return new Promise((resolve, reject) => {
-        connection.query(sql, data, (error, results) => {
-          if (error) {
-            reject(error);
-          } else {
-            resolve(results);
-          }
-        });
-      });
-    } catch (err) {
-      throw new Error("Error updating certificate");
-    }
-  }
-
-  async updateOpenVpnConfig(
-    vpnid: string,
-    caref: string,
-    certref: string,
-    description: string,
-    data_ciphers: string,
-    tls: string,
-    data_ciphers_fallback: string,
-    digest: string,
-    dev_mode: string,
-    protocol: string,
-    localport: string
-  ) {
-    try {
-      const connection = await dbConnection;
-      const sql =
-        "UPDATE openvpn_config SET caref = ?, certref = ?, description = ?, data_ciphers = ?, tls = ?, data_ciphers_fallback = ?, digest = ?, dev_mode = ?, protocol = ?, localport = ? WHERE vpnid = ?";
-      const data = [
-        caref,
-        certref,
-        description,
-        data_ciphers,
-        tls,
-        data_ciphers_fallback,
-        digest,
-        dev_mode,
-        protocol,
-        localport,
-        vpnid,
-      ];
-      return new Promise((resolve, reject) => {
-        connection.query(sql, data, (error, results) => {
-          if (error) {
-            reject(error);
-          } else {
-            resolve(results);
-          }
-        });
-      });
-    } catch (err) {
-      throw new Error("Error updating OpenVPN config");
+      throw new Error("Error querying database");
     }
   }
 }

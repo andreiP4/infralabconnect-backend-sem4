@@ -67,82 +67,13 @@ router.put("/users/:vpnid", async (req: Request, res: Response) => {
   }
 });
 
-router.put("/ca/:refid", async (req: Request, res: Response) => {
+router.get("/main", async (req: Request, res: Response) => {
   try {
-    const { descr, serial, cert, prvkey, trust, randomserial } = req.body;
-    const refid = req.params.refid;
-    await teacherService.updateCertificateAuthority(
-      refid,
-      descr,
-      serial,
-      cert,
-      prvkey,
-      trust,
-      randomserial
-    );
-    res.status(200).send("Certificate Authority updated successfully");
+    const serverCerts = await teacherService.teacherTable();
+    res.send(serverCerts);
   } catch (err) {
     console.error(err);
-    res.status(500).send("Error updating Certificate Authority");
-  }
-});
-
-router.put("/certificates/:prvkey", async (req: Request, res: Response) => {
-  try {
-    const { type, cert, descr } = req.body;
-    const prvkey = req.params.prvkey;
-    await teacherService.updateCertificate(descr, type, cert, prvkey);
-    res.status(200).send("Certificate updated successfully");
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Error updating Certificate");
-  }
-});
-
-router.put("/openvpn_config/:vpnid", async (req: Request, res: Response) => {
-  try {
-    const {
-      caref,
-      certref,
-      description,
-      data_ciphers,
-      tls,
-      data_ciphers_fallback,
-      digest,
-      dev_mode,
-      protocol,
-      localport,
-    } = req.body;
-    const vpnid = req.params.vpnid;
-    await teacherService.updateOpenVpnConfig(
-      vpnid,
-      caref,
-      certref,
-      description,
-      data_ciphers,
-      tls,
-      data_ciphers_fallback,
-      digest,
-      dev_mode,
-      protocol,
-      localport
-    );
-    res.status(200).send("OpenVPN Config updated successfully");
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Error updating OpenVPN Config");
-  }
-});
-
-router.put("/server_certs/:refid", async (req: Request, res: Response) => {
-  try {
-    const { descr } = req.body;
-    const refid = req.params.refid;
-    await teacherService.updateServerCerts(refid, descr);
-    res.status(200).send("Server Certs updated successfully");
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Error updating Server Certs");
+    res.status(500).send("Error querying database");
   }
 });
 
