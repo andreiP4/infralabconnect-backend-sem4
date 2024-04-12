@@ -4,6 +4,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import userController from "./controller/user-controller";
 import teacherController from "./controller/teacher-controller";
+import authController from "./controller/auth-controller";
 
 dotenv.config();
 
@@ -39,6 +40,7 @@ app.use(express.urlencoded({ extended: false }));
 // Import and use your controller
 app.use("/user", userController);
 app.use("/teacher", teacherController);
+app.use("/auth", authController);
 
 // Handling 404
 app.use((req, res, next) => {
