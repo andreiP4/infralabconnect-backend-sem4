@@ -101,11 +101,17 @@ export class TeacherService {
     }
   }
 
-  async updateUser(email: string, vpnid: string, oldEmail: string) {
+  async updateUser(
+    email: string,
+    vpnId: string,
+    oldEmail: string,
+    oldVpnId: string
+  ) {
     try {
       const connection = await dbConnection;
-      const sql = "UPDATE users SET email = ? WHERE vpnid = ? AND email = ?";
-      const data = [email, vpnid, oldEmail];
+      const sql =
+        "UPDATE users SET email = ?, vpnid = ? WHERE vpnid = ? AND email = ?";
+      const data = [email, vpnId, oldVpnId, oldEmail];
       return new Promise((resolve, reject) => {
         connection.query(sql, data, (error, results) => {
           if (error) {

@@ -55,11 +55,10 @@ router.get("/server_certs", async (req: Request, res: Response) => {
   }
 });
 
-router.put("/users/:vpnid", async (req: Request, res: Response) => {
+router.put("/users", async (req: Request, res: Response) => {
   try {
-    const { email, oldEmail } = req.body;
-    const vpnid = req.params.vpnid;
-    await teacherService.updateUser(email, vpnid, oldEmail);
+    const { vpnid, email, oldEmail, oldVpnId } = req.body;
+    await teacherService.updateUser(email, vpnid, oldEmail, oldVpnId);
     res.status(200).send("User updated successfully");
   } catch (err) {
     console.error(err);
