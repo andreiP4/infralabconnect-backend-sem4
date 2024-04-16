@@ -175,7 +175,7 @@ export class TeacherService {
       const connection = await dbConnection;
       const query = `
         SELECT
-            users*,
+            users.*,
             ca.cert as certificateAuthority,
             certificates.prvkey as privateKey,
             certificates.cert as certificate,
