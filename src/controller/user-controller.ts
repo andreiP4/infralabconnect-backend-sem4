@@ -14,6 +14,7 @@ router.post("/get_file", async (req: Request, res: Response) => {
 
     const filePath = await userService.getFile(email);
     res.download(filePath, (err) => {
+      
       if (err) {
         console.error(err);
         res.status(500).send("Error sending file");

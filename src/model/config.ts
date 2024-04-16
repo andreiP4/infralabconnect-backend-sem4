@@ -1,6 +1,7 @@
 import { RowDataPacket } from "mysql2";
 
 export interface Config extends RowDataPacket {
+  email: string;
   vpnid: string;
   caref: string;
   certref: string;
