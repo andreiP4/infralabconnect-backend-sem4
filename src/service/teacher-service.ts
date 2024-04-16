@@ -5,6 +5,8 @@ import { Certificate } from "../model/certificate";
 import { Config } from "../model/config";
 import { ResultSetHeader } from "mysql2";
 import { UserConfigFile } from "../model/user-config";
+import { rejects } from "assert";
+import { resolve } from "path";
 
 export class TeacherService {
   async getUsers(): Promise<User[]> {
@@ -21,6 +23,48 @@ export class TeacherService {
       });
     } catch (err) {
       throw new Error("Error querying database");
+    }
+  }
+
+  async getFullUsersTable(): Promise<Config[]> {
+    try{
+      const connection = await dbConnection;
+      const query = `
+        SELECT
+            users.*,
+            certificates.descr as description,
+            ca.cert as certificateAuthority,
+            certificates.prvkey as privateKey,
+            certificates.cert as certificate,
+            openvpn_config.data_ciphers as dataCiphers,
+            openvpn_config.data_ciphers_fallback as dataCiphersFallback,
+            openvpn_config.tls as tlsStaticKey,
+            openvpn_config.dev_mode as devMode,
+            openvpn_config.digest as digest,
+            openvpn_config.localport as localPort,
+            openvpn_config.protocol as protocol
+        FROM
+            users
+        INNER JOIN
+            openvpn_config ON users.vpnid = openvpn_config.vpnid
+        INNER JOIN
+            ca ON openvpn_config.caref = ca.refid
+        INNER JOIN
+            certificates ON openvpn_config.description = certificates.descr
+        `;
+        return new Promise((resolve, reject) => {
+          connection.query<Config[]>(query, (err, rows) => {
+            if (err){
+              reject(err);
+            }
+            else {
+              resolve(rows);
+            }
+          })
+        })
+    }
+    catch (err){
+      throw new Error("Error querying to the database")
     }
   }
 

@@ -14,6 +14,16 @@ router.get("/users", async (req: Request, res: Response) => {
   }
 });
 
+router.get("/users-conf", async (req: Request, res: Response) => {
+  try{
+    const usersConf = await teacherService.getFullUsersTable();
+    res.send(usersConf);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Error querying database");
+  }
+})
+
 router.get("/ca", async (req: Request, res: Response) => {
   try {
     const certificateAuthorities =
