@@ -1,5 +1,6 @@
 import express, { Request, Response } from "express";
 import { TeacherService } from "../service/teacher-service";
+import fs from "fs";
 
 const router = express.Router();
 const teacherService = new TeacherService();
@@ -15,14 +16,14 @@ router.get("/users", async (req: Request, res: Response) => {
 });
 
 router.get("/users-conf", async (req: Request, res: Response) => {
-  try{
+  try {
     const usersConf = await teacherService.getFullUsersTable();
     res.send(usersConf);
   } catch (err) {
     console.error(err);
     res.status(500).send("Error querying database");
   }
-})
+});
 
 router.get("/ca", async (req: Request, res: Response) => {
   try {
@@ -83,6 +84,31 @@ router.get("/main", async (req: Request, res: Response) => {
   } catch (err) {
     console.error(err);
     res.status(500).send("Error querying database");
+  }
+});
+
+router.post("/import-csv", async (req: Request, res: Response) => {
+  try {
+    const { filePath, updateExisting } = req.body;
+
+    if (!filePath) {
+      return res.status(400).send("The path to the CSV file is required.");
+    }
+
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).send("The specified CSV file was not found.");
+    }
+
+    await teacherService.importCSV(filePath, updateExisting);
+
+    res
+      .status(200)
+      .send("The import of data from the CSV file was completed successfully.");
+  } catch (error) {
+    console.error("Error during the import of data from the CSV file:", error);
+    res
+      .status(500)
+      .send("An error occurred during the import of data from the CSV file.");
   }
 });
 

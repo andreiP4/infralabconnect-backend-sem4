@@ -7,6 +7,8 @@ import { ResultSetHeader } from "mysql2";
 import { UserConfigFile } from "../model/user-config";
 import { rejects } from "assert";
 import { resolve } from "path";
+import fs from "fs";
+import { parse } from "csv-parse";
 
 export class TeacherService {
   async getUsers(): Promise<User[]> {
@@ -27,7 +29,7 @@ export class TeacherService {
   }
 
   async getFullUsersTable(): Promise<Config[]> {
-    try{
+    try {
       const connection = await dbConnection;
       const query = `
         SELECT
@@ -52,19 +54,17 @@ export class TeacherService {
         INNER JOIN
             certificates ON openvpn_config.description = certificates.descr
         `;
-        return new Promise((resolve, reject) => {
-          connection.query<Config[]>(query, (err, rows) => {
-            if (err){
-              reject(err);
-            }
-            else {
-              resolve(rows);
-            }
-          })
-        })
-    }
-    catch (err){
-      throw new Error("Error querying to the database")
+      return new Promise((resolve, reject) => {
+        connection.query<Config[]>(query, (err, rows) => {
+          if (err) {
+            reject(err);
+          } else {
+            resolve(rows);
+          }
+        });
+      });
+    } catch (err) {
+      throw new Error("Error querying to the database");
     }
   }
 
@@ -211,5 +211,55 @@ export class TeacherService {
     } catch (err) {
       throw new Error("Error querying database");
     }
+  }
+
+  async importCSV(filePath: string, updateExisting: boolean): Promise<void> {
+    return new Promise((resolve, reject) => {
+      fs.createReadStream(filePath)
+        .pipe(parse({ delimiter: "," }))
+        .on("data", async (row) => {
+          try {
+            const connection = await dbConnection;
+            const email = row[0];
+            const vpnId = row[1];
+
+            if (updateExisting) {
+              const [rows] = await connection
+                .promise()
+                .query<User[]>(`SELECT * FROM users WHERE email = ?`, [email]);
+              if (rows.length > 0) {
+                await connection
+                  .promise()
+                  .query(`UPDATE users SET vpnid = ? WHERE email = ?`, [
+                    vpnId,
+                    email,
+                  ]);
+              } else {
+                await connection
+                  .promise()
+                  .query(`INSERT INTO users (email, vpnid) VALUES (?, ?)`, [
+                    email,
+                    vpnId,
+                  ]);
+              }
+            } else {
+              await connection.promise().query(`DELETE FROM users`);
+              await connection
+                .promise()
+                .query(`INSERT INTO users (email, vpnid) VALUES (?, ?)`, [
+                  email,
+                  vpnId,
+                ]);
+            }
+          } catch (error) {
+            console.error("Error processing row:", error);
+            reject(error);
+          }
+        })
+        .on("end", () => {
+          console.log("CSV import completed");
+          resolve();
+        });
+    });
   }
 }
