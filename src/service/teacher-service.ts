@@ -180,6 +180,7 @@ export class TeacherService {
             certificates.prvkey as privateKey,
             certificates.cert as certificate,
             certificates.descr as description,
+            certificates.type as type,
             openvpn_config.data_ciphers as dataCiphers,
             openvpn_config.data_ciphers_fallback as dataCiphersFallback,
             openvpn_config.tls as tlsStaticKey,
