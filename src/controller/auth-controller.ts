@@ -78,7 +78,7 @@ router.get("/exchange", async (req: Request, res: Response) => {
           res.send(response.data);
         } else {
           res
-            .status(407)
+            .status(404)
             .send({ error: "Email of the user is not in database!" });
         }
       }
