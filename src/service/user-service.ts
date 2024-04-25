@@ -2,6 +2,7 @@ import { dbConnection } from "../db/db";
 import fs from "fs";
 import path from "path";
 import { UserConfigFile } from "../model/user-config";
+import { User } from "../model/user";
 
 export class UserService {
   async getFile(email: string): Promise<string> {
@@ -35,10 +36,7 @@ export class UserService {
 
       //Used parameterized queries
       const rows = await new Promise<UserConfigFile[]>((resolve, reject) => {
-        connection.query<UserConfigFile[]>(query, [
-          
-        ], (err, rows) => {
-
+        connection.query<UserConfigFile[]>(query, [], (err, rows) => {
           //Error handling to make sure not to leak sensitive info
           if (err) {
             reject(err);
@@ -49,7 +47,7 @@ export class UserService {
           }
         });
       });
-  
+
       const {
         certificateAuthority,
         privateKey,
@@ -65,14 +63,14 @@ export class UserService {
       } = rows[0];
 
       const openvpnConfig =
-            `dev ${devMode}\npersist-tun\npersist-key\n` +
-            `data-ciphers ${dataCiphers}\ndata-ciphers-fallback ${dataCiphersFallback}\n` +
-            `auth ${digest}\ntls-client\nclient\nresolv-retry infinite\n` +
-            `remote 145.220.75.91 ${localPort} ${protocol.toLowerCase()}\nnobind\n` +
-            `verify-x509-name "${description}" name\nauth-user-pass\nremote-cert-tls server\n` +
-            `explicit-exit-notify\n\n<ca>\n${certificateAuthority}</ca>\n<cert>\n` +
-            `${certificate}</cert>\n<key>\n${privateKey}</key>\nkey-direction 1\n` +
-            `<tls-auth>\n${tlsStaticKey}</tls-auth>`
+        `dev ${devMode}\npersist-tun\npersist-key\n` +
+        `data-ciphers ${dataCiphers}\ndata-ciphers-fallback ${dataCiphersFallback}\n` +
+        `auth ${digest}\ntls-client\nclient\nresolv-retry infinite\n` +
+        `remote 145.220.75.91 ${localPort} ${protocol.toLowerCase()}\nnobind\n` +
+        `verify-x509-name "${description}" name\nauth-user-pass\nremote-cert-tls server\n` +
+        `explicit-exit-notify\n\n<ca>\n${certificateAuthority}</ca>\n<cert>\n` +
+        `${certificate}</cert>\n<key>\n${privateKey}</key>\nkey-direction 1\n` +
+        `<tls-auth>\n${tlsStaticKey}</tls-auth>`;
 
       const filePath = path.join(__dirname, "openvpn_config.ovpn");
 
@@ -90,7 +88,28 @@ export class UserService {
       }
 
       return filePath;
-  } catch (err) {
+    } catch (err) {
+      throw new Error("Error querying database");
+    }
+  }
+
+  async checkEmailExists(email: string): Promise<boolean> {
+    try {
+      const connection = await dbConnection;
+      return new Promise((resolve, reject) => {
+        connection.query<User[]>(
+          "SELECT * FROM users WHERE email = ?",
+          [email],
+          (err, rows) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(rows.length > 0);
+            }
+          }
+        );
+      });
+    } catch (err) {
       throw new Error("Error querying database");
     }
   }
