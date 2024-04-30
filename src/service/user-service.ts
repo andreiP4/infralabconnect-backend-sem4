@@ -36,7 +36,7 @@ export class UserService {
 
       //Used parameterized queries
       const rows = await new Promise<UserConfigFile[]>((resolve, reject) => {
-        connection.query<UserConfigFile[]>(query, [], (err, rows) => {
+        connection.query<UserConfigFile[]>(query, [email], (err, rows) => {
           //Error handling to make sure not to leak sensitive info
           if (err) {
             reject(err);
