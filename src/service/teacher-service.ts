@@ -3,12 +3,10 @@ import { User } from "../model/user";
 import { CertificateAuthority } from "../model/certificate-authority";
 import { Certificate } from "../model/certificate";
 import { Config } from "../model/config";
-import { ResultSetHeader } from "mysql2";
 import { UserConfigFile } from "../model/user-config";
-import { rejects } from "assert";
-import { resolve } from "path";
 import fs from "fs";
 import { parse } from "csv-parse";
+import { exec } from "child_process";
 
 export class TeacherService {
   async getUsers(): Promise<User[]> {
@@ -261,6 +259,22 @@ export class TeacherService {
           console.log("CSV import completed");
           resolve();
         });
+    });
+  }
+
+  async runScript(scriptName: string) {
+    return new Promise((resolve, reject) => {
+      exec(
+        `python3 /home/student/${scriptName}.py`,
+        (error, stdout, stderr) => {
+          if (error) {
+            console.error(`exec error: ${error}`);
+            reject(error);
+          } else {
+            resolve(stdout);
+          }
+        }
+      );
     });
   }
 }

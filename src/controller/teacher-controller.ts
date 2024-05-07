@@ -112,4 +112,24 @@ router.post("/import-csv", async (req: Request, res: Response) => {
   }
 });
 
+router.post("/run-scripts", async (req: Request, res: Response) => {
+  try {
+    const scripts = [
+      "py_curl_ca",
+      "py_curl_certs",
+      "py_curl_server_certs",
+      "py_curl_ovpn",
+      "py_import_users",
+    ];
+    for (const script of scripts) {
+      const result = await teacherService.runScript(script);
+      console.log(result);
+    }
+    res.send("Scripts executed successfully");
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Failed to run scripts" });
+  }
+});
+
 export default router;
