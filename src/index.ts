@@ -1,4 +1,5 @@
 import express from "express";
+import session from "express-session";
 import cors from "cors";
 import dotenv from "dotenv";
 import userController from "./controller/user-controller";
@@ -13,6 +14,17 @@ app.use(
   cors({
     origin: process.env.FRONTEND_URL!,
     credentials: true,
+  })
+);
+
+app.use(
+  session({
+    secret: process.env.EXPRESS_SESSION_SECRET!,
+    resave: false,
+    saveUninitialized: true,
+    cookie: {
+      secure: true, // Set to true if using https
+    },
   })
 );
 
