@@ -4,9 +4,13 @@ import { CertificateAuthority } from "../model/certificate-authority";
 import { Certificate } from "../model/certificate";
 import { Config } from "../model/config";
 import { UserConfigFile } from "../model/user-config";
+import { Teacher } from "../model/teacher";
 import fs from "fs";
+import fs1 from "fs/promises";
 import { parse } from "csv-parse";
+import { Stringifier, stringify } from "csv-stringify";
 import { exec } from "child_process";
+import path from "path";
 
 export class TeacherService {
   async getUsers(): Promise<User[]> {
@@ -281,5 +285,109 @@ export class TeacherService {
         }
       );
     });
+  }
+
+  async createTeacher(email: string): Promise<string> {
+    try {
+      const connection = await dbConnection;
+      return new Promise((resolve, reject) => {
+        connection.query<Teacher[]>(
+          "INSERT INTO Teacher (email) VALUES (?)",
+          [email],
+          (err, result) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve("New teacher created with email: " + email);
+            }
+          }
+        );
+      });
+    } catch (err) {
+      throw new Error("Error creating teacher");
+    }
+  }
+
+  async getAllTeachers(): Promise<any[]> {
+    try {
+      const connection = await dbConnection;
+      return new Promise((resolve, reject) => {
+        connection.query<Teacher[]>("SELECT * FROM Teacher", (err, rows) => {
+          if (err) {
+            reject(err);
+          } else {
+            resolve(rows);
+          }
+        });
+      });
+    } catch (err) {
+      throw new Error("Error fetching teachers");
+    }
+  }
+
+  async updateTeacherEmail(
+    newEmail: string,
+    oldEmail: string
+  ): Promise<string> {
+    try {
+      const connection = await dbConnection;
+      return new Promise((resolve, reject) => {
+        connection.query<Teacher[]>(
+          "UPDATE Teacher SET email =? WHERE email =?",
+          [newEmail, oldEmail],
+          (err, result) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve("Teacher email updated.");
+            }
+          }
+        );
+      });
+    } catch (err) {
+      throw new Error("Error updating teacher email");
+    }
+  }
+
+  async deleteTeacherByEmail(email: string): Promise<string> {
+    try {
+      const connection = await dbConnection;
+      return new Promise((resolve, reject) => {
+        connection.query<Teacher[]>(
+          "DELETE FROM Teacher WHERE email =?",
+          [email],
+          (err, result) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve("Teacher deleted with email: " + email);
+            }
+          }
+        );
+      });
+    } catch (err) {
+      throw new Error("Error deleting teacher");
+    }
+  }
+
+  async exportCSV(): Promise<any> {
+    try {
+      const users = await this.getUsers();
+      if (!Array.isArray(users)) {
+        throw new Error("Query did not return an array");
+      }
+      const columns = ["email", "vpnId"];
+
+      let csvData = "email,vpnid\n";
+
+      users.forEach((user) => {
+        csvData += `${user.email},${user.vpnid}\n`;
+      });
+
+      return csvData;
+    } catch (error) {
+      console.error("Error exporting CSV:", error);
+      return "Error exporting CSV";
+    }
   }
 }

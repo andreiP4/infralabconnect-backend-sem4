@@ -132,4 +132,66 @@ router.post("/run-scripts", async (req: Request, res: Response) => {
   }
 });
 
+router.post("/teachers", async (req: Request, res: Response) => {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).send("Missing email parameter");
+    }
+    const newTeacher = await teacherService.createTeacher(email);
+    res.status(201).send(newTeacher);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Error creating teacher");
+  }
+});
+
+router.get("/teachers", async (req: Request, res: Response) => {
+  try {
+    const teachers = await teacherService.getAllTeachers();
+    res.send(teachers);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Error fetching teachers");
+  }
+});
+
+router.put("/teachers", async (req: Request, res: Response) => {
+  try {
+    const { newEmail, oldEmail } = req.body;
+    if (!newEmail || !oldEmail) {
+      return res.status(400).send("Missing parameters");
+    }
+    const message = await teacherService.updateTeacherEmail(newEmail, oldEmail);
+    res.send(message);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Error updating teacher email");
+  }
+});
+
+router.delete("/teachers/:email", async (req: Request, res: Response) => {
+  try {
+    const email = req.params.email;
+    if (!email) {
+      return res.status(400).send("Missing email parameter");
+    }
+    const message = await teacherService.deleteTeacherByEmail(email);
+    res.send(message);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Error deleting teacher");
+  }
+});
+
+router.get("/export-csv", async (req, res) => {
+  try {
+    const csvString = await teacherService.exportCSV();
+    res.send(csvString);
+  } catch (error) {
+    console.error("Error exporting CSV:", error);
+    res.status(500).send("An error occurred while exporting the CSV.");
+  }
+});
+
 export default router;
