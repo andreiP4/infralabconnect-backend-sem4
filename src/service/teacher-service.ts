@@ -381,7 +381,6 @@ export class TeacherService {
       if (!Array.isArray(users)) {
         throw new Error("Query did not return an array");
       }
-      const columns = ["email", "vpnId"];
 
       let csvData = "email,vpnid\n";
 
