@@ -75,9 +75,4 @@ router.get("/exchange", async (req: Request, res: Response) => {
   }
 });
 
-router.post("/clear-cookie", (req, res) => {
-  res.clearCookie("connect.sid");
-  res.sendStatus(200);
-});
-
 export default router;
