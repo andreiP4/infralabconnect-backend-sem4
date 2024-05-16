@@ -232,6 +232,11 @@ export class TeacherService {
             const email = row[0];
             const vpnId = row[1];
 
+            if (!email || !vpnId) {
+              console.warn(`Missing required columns on line ${lineNumber}`);
+              return;
+            }
+
             if (updateExisting) {
               const [rows] = await connection
                 .promise()
