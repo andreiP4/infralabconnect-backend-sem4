@@ -1,9 +1,11 @@
 import express, { Request, Response } from "express";
 import { TeacherService } from "../service/teacher-service";
 import fs from "fs";
+import multer from "multer";
 
 const router = express.Router();
 const teacherService = new TeacherService();
+const upload = multer({dest: 'public/uploads/'}).single('file');
 
 router.get("/users", async (req: Request, res: Response) => {
   try {
@@ -87,19 +89,25 @@ router.get("/main", async (req: Request, res: Response) => {
   }
 });
 
-router.post("/import-csv", async (req: Request, res: Response) => {
+router.post("/import-csv/:update", upload, async (req: Request, res: Response) => {
   try {
-    const { filePath, updateExisting } = req.body;
+    const updateExisting  = req.params.update === "true";
 
-    if (!filePath) {
+    if (!req.file?.path) {
       return res.status(400).send("The path to the CSV file is required.");
     }
 
-    if (!fs.existsSync(filePath)) {
+    if (!fs.existsSync(req.file.path)) {
       return res.status(404).send("The specified CSV file was not found.");
     }
 
-    await teacherService.importCSV(filePath, updateExisting);
+    await teacherService.importCSV(req.file.path, updateExisting);
+
+    fs.rm(req.file.path, (err) => {
+      if (err) {
+        console.error("Error removing file:", err);
+      }
+    });
 
     res
       .status(200)
@@ -186,8 +194,14 @@ router.delete("/teachers/:email", async (req: Request, res: Response) => {
 
 router.get("/export-csv", async (req, res) => {
   try {
-    const csvString = await teacherService.exportCSV();
-    res.send(csvString);
+    const filePath = await teacherService.exportCSV();
+    res.download(filePath, (err) => {
+      if (err) {
+        console.error(err);
+        res.status(500).send("Error sending file");
+      }
+      fs.unlinkSync(filePath);
+    });
   } catch (error) {
     console.error("Error exporting CSV:", error);
     res.status(500).send("An error occurred while exporting the CSV.");

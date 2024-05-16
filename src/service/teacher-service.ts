@@ -388,7 +388,19 @@ export class TeacherService {
         csvData += `${user.email},${user.vpnid}\n`;
       });
 
-      return csvData;
+      const filePath = path.join(__dirname, "users_export.csv");
+      if (!fs.existsSync(path.dirname(filePath))) {
+        fs.mkdirSync(path.dirname(filePath), { recursive: true });
+      }
+
+      fs.writeFileSync(filePath, csvData);
+
+      // Check if the file was written successfully
+      if (!fs.existsSync(filePath)) {
+        throw new Error("Error generating export file");
+      }
+
+      return filePath;
     } catch (error) {
       console.error("Error exporting CSV:", error);
       return "Error exporting CSV";
