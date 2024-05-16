@@ -8,24 +8,31 @@ const router = express.Router();
 
 const userService = new UserService();
 
-router.get("/verify-email", async (req: Request, res: Response) => {
-  let email = req.query.email;
-  if (!email) {
-    return res.status(400).json({ error: "Email is required" });
-  }
+router.get("/authorize", async (req: Request, res: Response) => {
+  const authHeader = req.headers.authorization;
 
-  if (Array.isArray(email)) {
-    email = email[0];
-  } else if (typeof email === "object") {
-    email = Object.values(email)[0];
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({
+      error:
+        "Authorization header is required and should be in format 'Bearer <token>'",
+    });
   }
+  const token = authHeader.split(" ")[1];
 
   try {
-    const exists = await userService.checkEmailExists(email as string);
+    const response = await axios.get("https://api.fhict.nl/people/me", {
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    const exists = await userService.checkEmailExists(
+      response.data.mail as string
+    );
     if (exists) {
-      res.status(200).json({ exists: true });
+      res.status(200).json(response.data);
     } else {
-      res.status(404).json({ exists: false });
+      res.status(404).json({ error: "Email of the user is not in database!" });
     }
   } catch (error) {
     console.error(error);
@@ -50,38 +57,15 @@ router.get("/exchange", async (req: Request, res: Response) => {
       client_id: process.env.CLIENT_ID,
       client_secret: process.env.CLIENT_SECRET,
     });
-
+    console.log(data);
+    console.log(tokenUrl);
     try {
       const response = await axios.post(tokenUrl, data, {
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
         },
       });
-
-      const email = response.data.email;
-
-      const hardcodedEmails = [
-        "a.stanica@student.fontys.nl",
-        "i.hutupas@student.fontys.nl",
-        "a.niculescu@student.fontys.nl",
-        "e.ciociu@student.fontys.nl",
-        "m.benissa@student.fontys.nl",
-        "a.alhamwi@student.fontys.nl",
-      ];
-
-      if (hardcodedEmails.includes(email)) {
-        res.send(response.data);
-      } else {
-        const verifyResponse = await axios.get(`/verify-email?email=${email}`);
-
-        if (verifyResponse.data.exists) {
-          res.send(response.data);
-        } else {
-          res
-            .status(404)
-            .send({ error: "Email of the user is not in database!" });
-        }
-      }
+      res.send(response.data);
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: "Error exchanging code for token" });
