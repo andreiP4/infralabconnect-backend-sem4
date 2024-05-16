@@ -214,9 +214,15 @@ export class TeacherService {
 
   async importCSV(filePath: string, updateExisting: boolean): Promise<void> {
     return new Promise((resolve, reject) => {
+      let lineNumber = 0;
       fs.createReadStream(filePath)
         .pipe(parse({ delimiter: "," }))
         .on("data", async (row) => {
+          lineNumber++;
+
+          if (lineNumber === 1) {
+            return;
+          }
           try {
             const connection = await dbConnection;
             const email = row[0];
@@ -256,7 +262,6 @@ export class TeacherService {
           }
         })
         .on("end", () => {
-          console.log("CSV import completed");
           resolve();
         });
     });
