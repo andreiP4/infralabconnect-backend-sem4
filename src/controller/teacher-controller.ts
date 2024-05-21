@@ -2,12 +2,39 @@ import express, { Request, Response } from "express";
 import { TeacherService } from "../service/teacher-service";
 import fs from "fs";
 import multer from "multer";
+import jwt from "jsonwebtoken";
 
 const router = express.Router();
 const teacherService = new TeacherService();
-const upload = multer({dest: 'public/uploads/'}).single('file');
+const upload = multer({ dest: "public/uploads/" }).single("file");
 
-router.get("/users", async (req: Request, res: Response) => {
+const SECRET_KEY = process.env.SECRET_KEY || "";
+
+const verifyToken = (req: Request, res: Response, next: () => void) => {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader) {
+    return res
+      .status(401)
+      .send(
+        "Authorization header is required and should be in format '<token>'"
+      );
+  }
+
+  const token = authHeader.split(" ")[1];
+  jwt.verify(token, SECRET_KEY, (err, decoded) => {
+    if (err) {
+      return res.status(403).send("Invalid token");
+    }
+    if (decoded && typeof decoded === "object" && decoded.role === "teacher") {
+      next();
+    } else {
+      return res.status(403).send("User role is not allowed");
+    }
+  });
+};
+
+router.get("/users", verifyToken, async (req: Request, res: Response) => {
   try {
     const users = await teacherService.getUsers();
     res.send(users);
@@ -17,7 +44,7 @@ router.get("/users", async (req: Request, res: Response) => {
   }
 });
 
-router.get("/users-conf", async (req: Request, res: Response) => {
+router.get("/users-conf", verifyToken, async (req: Request, res: Response) => {
   try {
     const usersConf = await teacherService.getFullUsersTable();
     res.send(usersConf);
@@ -27,7 +54,7 @@ router.get("/users-conf", async (req: Request, res: Response) => {
   }
 });
 
-router.get("/ca", async (req: Request, res: Response) => {
+router.get("/ca", verifyToken, async (req: Request, res: Response) => {
   try {
     const certificateAuthorities =
       await teacherService.getCertificateAuthorities();
@@ -38,37 +65,49 @@ router.get("/ca", async (req: Request, res: Response) => {
   }
 });
 
-router.get("/certificates", async (req: Request, res: Response) => {
-  try {
-    const certificates = await teacherService.getCertificates();
-    res.send(certificates);
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Error querying database");
+router.get(
+  "/certificates",
+  verifyToken,
+  async (req: Request, res: Response) => {
+    try {
+      const certificates = await teacherService.getCertificates();
+      res.send(certificates);
+    } catch (err) {
+      console.error(err);
+      res.status(500).send("Error querying database");
+    }
   }
-});
+);
 
-router.get("/openvpn_config", async (req: Request, res: Response) => {
-  try {
-    const openVpnConfigs = await teacherService.getOpenVpnConfigs();
-    res.send(openVpnConfigs);
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Error querying database");
+router.get(
+  "/openvpn_config",
+  verifyToken,
+  async (req: Request, res: Response) => {
+    try {
+      const openVpnConfigs = await teacherService.getOpenVpnConfigs();
+      res.send(openVpnConfigs);
+    } catch (err) {
+      console.error(err);
+      res.status(500).send("Error querying database");
+    }
   }
-});
+);
 
-router.get("/server_certs", async (req: Request, res: Response) => {
-  try {
-    const serverCerts = await teacherService.getServerCerts();
-    res.send(serverCerts);
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Error querying database");
+router.get(
+  "/server_certs",
+  verifyToken,
+  async (req: Request, res: Response) => {
+    try {
+      const serverCerts = await teacherService.getServerCerts();
+      res.send(serverCerts);
+    } catch (err) {
+      console.error(err);
+      res.status(500).send("Error querying database");
+    }
   }
-});
+);
 
-router.put("/users", async (req: Request, res: Response) => {
+router.put("/users", verifyToken, async (req: Request, res: Response) => {
   try {
     const { vpnid, email, oldEmail, oldVpnId } = req.body;
     await teacherService.updateUser(email, vpnid, oldEmail, oldVpnId);
@@ -79,7 +118,7 @@ router.put("/users", async (req: Request, res: Response) => {
   }
 });
 
-router.get("/main", async (req: Request, res: Response) => {
+router.get("/main", verifyToken, async (req: Request, res: Response) => {
   try {
     const serverCerts = await teacherService.teacherTable();
     res.send(serverCerts);
@@ -89,58 +128,72 @@ router.get("/main", async (req: Request, res: Response) => {
   }
 });
 
-router.post("/import-csv/:update", upload, async (req: Request, res: Response) => {
-  try {
-    const updateExisting  = req.params.update === "true";
+router.post(
+  "/import-csv/:update",
+  upload,
+  verifyToken,
+  async (req: Request, res: Response) => {
+    try {
+      const updateExisting = req.params.update === "true";
 
-    if (!req.file?.path) {
-      return res.status(400).send("The path to the CSV file is required.");
-    }
-
-    if (!fs.existsSync(req.file.path)) {
-      return res.status(404).send("The specified CSV file was not found.");
-    }
-
-    await teacherService.importCSV(req.file.path, updateExisting);
-
-    fs.rm(req.file.path, (err) => {
-      if (err) {
-        console.error("Error removing file:", err);
+      if (!req.file?.path) {
+        return res.status(400).send("The path to the CSV file is required.");
       }
-    });
 
-    res
-      .status(200)
-      .send("The import of data from the CSV file was completed successfully.");
-  } catch (error) {
-    console.error("Error during the import of data from the CSV file:", error);
-    res
-      .status(500)
-      .send("An error occurred during the import of data from the CSV file.");
-  }
-});
+      if (!fs.existsSync(req.file.path)) {
+        return res.status(404).send("The specified CSV file was not found.");
+      }
 
-router.post("/run-scripts", async (req: Request, res: Response) => {
-  try {
-    const scripts = [
-      "py_curl_ca",
-      "py_curl_certs",
-      "py_curl_server_certs",
-      "py_curl_ovpn",
-      "py_import_users",
-    ];
-    for (const script of scripts) {
-      const result = await teacherService.runScript(script);
-      console.log(result);
+      await teacherService.importCSV(req.file.path, updateExisting);
+
+      fs.rm(req.file.path, (err) => {
+        if (err) {
+          console.error("Error removing file:", err);
+        }
+      });
+
+      res
+        .status(200)
+        .send(
+          "The import of data from the CSV file was completed successfully."
+        );
+    } catch (error) {
+      console.error(
+        "Error during the import of data from the CSV file:",
+        error
+      );
+      res
+        .status(500)
+        .send("An error occurred during the import of data from the CSV file.");
     }
-    res.send("Scripts executed successfully");
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Failed to run scripts" });
   }
-});
+);
 
-router.post("/teachers", async (req: Request, res: Response) => {
+router.post(
+  "/run-scripts",
+  verifyToken,
+  async (req: Request, res: Response) => {
+    try {
+      const scripts = [
+        "py_curl_ca",
+        "py_curl_certs",
+        "py_curl_server_certs",
+        "py_curl_ovpn",
+        "py_import_users",
+      ];
+      for (const script of scripts) {
+        const result = await teacherService.runScript(script);
+        console.log(result);
+      }
+      res.send("Scripts executed successfully");
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Failed to run scripts" });
+    }
+  }
+);
+
+router.post("/teachers", verifyToken, async (req: Request, res: Response) => {
   try {
     const { email } = req.body;
     if (!email) {
@@ -154,7 +207,7 @@ router.post("/teachers", async (req: Request, res: Response) => {
   }
 });
 
-router.get("/teachers", async (req: Request, res: Response) => {
+router.get("/teachers", verifyToken, async (req: Request, res: Response) => {
   try {
     const teachers = await teacherService.getAllTeachers();
     res.send(teachers);
@@ -164,7 +217,7 @@ router.get("/teachers", async (req: Request, res: Response) => {
   }
 });
 
-router.put("/teachers", async (req: Request, res: Response) => {
+router.put("/teachers", verifyToken, async (req: Request, res: Response) => {
   try {
     const { newEmail, oldEmail } = req.body;
     if (!newEmail || !oldEmail) {
@@ -178,21 +231,25 @@ router.put("/teachers", async (req: Request, res: Response) => {
   }
 });
 
-router.delete("/teachers/:email", async (req: Request, res: Response) => {
-  try {
-    const email = req.params.email;
-    if (!email) {
-      return res.status(400).send("Missing email parameter");
+router.delete(
+  "/teachers/:email",
+  verifyToken,
+  async (req: Request, res: Response) => {
+    try {
+      const email = req.params.email;
+      if (!email) {
+        return res.status(400).send("Missing email parameter");
+      }
+      const message = await teacherService.deleteTeacherByEmail(email);
+      res.send(message);
+    } catch (err) {
+      console.error(err);
+      res.status(500).send("Error deleting teacher");
     }
-    const message = await teacherService.deleteTeacherByEmail(email);
-    res.send(message);
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Error deleting teacher");
   }
-});
+);
 
-router.get("/export-csv", async (req, res) => {
+router.get("/export-csv", verifyToken, async (req, res) => {
   try {
     const filePath = await teacherService.exportCSV();
     res.download(filePath, (err) => {

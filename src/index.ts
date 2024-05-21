@@ -17,17 +17,6 @@ app.use(
   })
 );
 
-app.use(
-  session({
-    secret: process.env.EXPRESS_SESSION_SECRET!,
-    resave: false,
-    saveUninitialized: true,
-    cookie: {
-      secure: true, // Set to true if using https
-    },
-  })
-);
-
 app.use((req, res, next) => {
   res.header("Content-Type", "application/json");
   next();
