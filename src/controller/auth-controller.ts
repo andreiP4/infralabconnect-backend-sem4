@@ -4,17 +4,18 @@ import qs from "querystring";
 import dotenv from "dotenv";
 import { UserService } from "../service/user-service";
 import jwt from "jsonwebtoken";
+import { emit } from "process";
 dotenv.config();
 
 const userService = new UserService();
 
 const SECRET_KEY = process.env.SECRET_KEY || "";
 
-const generateTokens = (role: string) => {
-  const accessToken = jwt.sign({ role: role }, SECRET_KEY, {
+const generateTokens = (role: string, email: string) => {
+  const accessToken = jwt.sign({ role: role, email: email }, SECRET_KEY, {
     expiresIn: "15m",
   });
-  const refreshToken = jwt.sign({ role: role }, SECRET_KEY, {
+  const refreshToken = jwt.sign({ role: role, email: email }, SECRET_KEY, {
     expiresIn: "20m",
   });
   return { accessToken, refreshToken };
@@ -43,12 +44,14 @@ router.get("/authorize", async (req: Request, res: Response) => {
     );
     if (exists) {
       var role: string = "none";
+      var email: string = "none";
+      email = response.data.mail;
       if (response.data.affiliations.includes("student")) {
         role = "student";
       } else if (response.data.affiliations.includes("teacher")) {
         role = "teacher";
       }
-      const { accessToken, refreshToken } = generateTokens(role);
+      const { accessToken, refreshToken } = generateTokens(role, email);
       res.status(200).json({
         ...response.data,
         accessToken,
@@ -112,10 +115,13 @@ router.post("/refresh-token", async (req: Request, res: Response) => {
 
   try {
     const decoded = jwt.verify(refreshToken, SECRET_KEY);
-    const payload = decoded as unknown as { role: string };
-    const { role } = payload;
+    const payload = decoded as unknown as { role: string; email: string };
+    const { role, email } = payload;
 
-    const { accessToken, refreshToken: newRefreshToken } = generateTokens(role);
+    const { accessToken, refreshToken: newRefreshToken } = generateTokens(
+      role,
+      email
+    );
 
     res.json({
       accessToken,
