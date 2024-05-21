@@ -3,11 +3,23 @@ import axios from "axios";
 import qs from "querystring";
 import dotenv from "dotenv";
 import { UserService } from "../service/user-service";
+import jwt from "jsonwebtoken";
 dotenv.config();
-const router = express.Router();
 
 const userService = new UserService();
 
+const SECRET_KEY = process.env.SECRET_KEY || "";
+
+const generateTokens = (role: string) => {
+  const accessToken = jwt.sign({ role: role }, SECRET_KEY, {
+    expiresIn: "15m",
+  });
+  const refreshToken = jwt.sign({ role: role }, SECRET_KEY, {
+    expiresIn: "7d",
+  });
+  return { accessToken, refreshToken };
+};
+const router = express.Router();
 router.get("/authorize", async (req: Request, res: Response) => {
   const authHeader = req.headers.authorization;
 
@@ -30,7 +42,18 @@ router.get("/authorize", async (req: Request, res: Response) => {
       response.data.mail as string
     );
     if (exists) {
-      res.status(200).json(response.data);
+      var role: string = "none";
+      if (response.data.affiliations.includes("student")) {
+        role = "student";
+      } else if (response.data.affiliations.includes("teacher")) {
+        role = "teacher";
+      }
+      const { accessToken, refreshToken } = generateTokens(role);
+      res.status(200).json({
+        ...response.data,
+        accessToken,
+        refreshToken,
+      });
     } else {
       res.status(404).json({ error: "Email of the user is not in database!" });
     }

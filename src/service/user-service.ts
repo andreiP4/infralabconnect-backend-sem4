@@ -98,8 +98,8 @@ export class UserService {
       const connection = await dbConnection;
       return new Promise((resolve, reject) => {
         connection.query<User[]>(
-          "SELECT * FROM users WHERE email = ?",
-          [email],
+          "SELECT email FROM users WHERE email = ? UNION ALL SELECT email FROM Teacher WHERE email = ?",
+          [email, email],
           (err, rows) => {
             if (err) {
               reject(err);
