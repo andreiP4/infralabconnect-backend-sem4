@@ -15,7 +15,7 @@ const generateTokens = (role: string) => {
     expiresIn: "15m",
   });
   const refreshToken = jwt.sign({ role: role }, SECRET_KEY, {
-    expiresIn: "7d",
+    expiresIn: "20m",
   });
   return { accessToken, refreshToken };
 };
@@ -101,6 +101,30 @@ router.get("/exchange", async (req: Request, res: Response) => {
 router.post("/clear-cookie", (req, res) => {
   res.clearCookie("connect.sid");
   res.sendStatus(200);
+});
+
+router.post("/refresh-token", async (req: Request, res: Response) => {
+  const { refreshToken } = req.body;
+
+  if (!refreshToken) {
+    return res.status(400).json({ error: "Refresh token is required" });
+  }
+
+  try {
+    const decoded = jwt.verify(refreshToken, SECRET_KEY);
+    const payload = decoded as unknown as { role: string };
+    const { role } = payload;
+
+    const { accessToken, refreshToken: newRefreshToken } = generateTokens(role);
+
+    res.json({
+      accessToken,
+      refreshToken: newRefreshToken,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(401).json({ error: "Invalid refresh token" });
+  }
 });
 
 export default router;
