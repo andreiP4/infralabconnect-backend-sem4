@@ -102,7 +102,7 @@ router.post(
   }
 );
 
-router.post(
+router.get(
   "/run-scripts",
   verifyToken,
   async (req: Request, res: Response) => {
