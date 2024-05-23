@@ -17,7 +17,9 @@ const verifyToken = (req: Request, res: Response, next: () => void) => {
     return res
       .status(401)
       .send(
-        "Authorization header is required and should be in format '<token>'"
+        //"Authorization header is required and should be in format '<token>'"
+        "UNAUTHORIZED"
+        //Same reasons as in auth controller
       );
   }
 
@@ -29,83 +31,14 @@ const verifyToken = (req: Request, res: Response, next: () => void) => {
     if (decoded && typeof decoded === "object" && decoded.role === "teacher") {
       next();
     } else {
-      return res.status(403).send("User role is not allowed");
+      return res.status(403).send(
+        "User role is not allowed"
+        //Or we can say
+        //"ACCESS_FORBIDDEN"
+      );
     }
   });
 };
-
-router.get("/users", verifyToken, async (req: Request, res: Response) => {
-  try {
-    const users = await teacherService.getUsers();
-    res.send(users);
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Error querying database");
-  }
-});
-
-router.get("/users-conf", verifyToken, async (req: Request, res: Response) => {
-  try {
-    const usersConf = await teacherService.getFullUsersTable();
-    res.send(usersConf);
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Error querying database");
-  }
-});
-
-router.get("/ca", verifyToken, async (req: Request, res: Response) => {
-  try {
-    const certificateAuthorities =
-      await teacherService.getCertificateAuthorities();
-    res.send(certificateAuthorities);
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Error querying database");
-  }
-});
-
-router.get(
-  "/certificates",
-  verifyToken,
-  async (req: Request, res: Response) => {
-    try {
-      const certificates = await teacherService.getCertificates();
-      res.send(certificates);
-    } catch (err) {
-      console.error(err);
-      res.status(500).send("Error querying database");
-    }
-  }
-);
-
-router.get(
-  "/openvpn_config",
-  verifyToken,
-  async (req: Request, res: Response) => {
-    try {
-      const openVpnConfigs = await teacherService.getOpenVpnConfigs();
-      res.send(openVpnConfigs);
-    } catch (err) {
-      console.error(err);
-      res.status(500).send("Error querying database");
-    }
-  }
-);
-
-router.get(
-  "/server_certs",
-  verifyToken,
-  async (req: Request, res: Response) => {
-    try {
-      const serverCerts = await teacherService.getServerCerts();
-      res.send(serverCerts);
-    } catch (err) {
-      console.error(err);
-      res.status(500).send("Error querying database");
-    }
-  }
-);
 
 router.put("/users", verifyToken, async (req: Request, res: Response) => {
   try {

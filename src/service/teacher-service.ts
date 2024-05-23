@@ -1,14 +1,9 @@
 import { dbConnection } from "../db/db";
 import { User } from "../model/user";
-import { CertificateAuthority } from "../model/certificate-authority";
-import { Certificate } from "../model/certificate";
-import { Config } from "../model/config";
 import { UserConfigFile } from "../model/user-config";
 import { Teacher } from "../model/teacher";
 import fs from "fs";
-import fs1 from "fs/promises";
 import { parse } from "csv-parse";
-import { Stringifier, stringify } from "csv-stringify";
 import { exec } from "child_process";
 import path from "path";
 
@@ -18,123 +13,6 @@ export class TeacherService {
       const connection = await dbConnection;
       return new Promise((resolve, reject) => {
         connection.query<User[]>("SELECT * FROM users", (err, rows) => {
-          if (err) {
-            reject(err);
-          } else {
-            resolve(rows);
-          }
-        });
-      });
-    } catch (err) {
-      throw new Error("Error querying database");
-    }
-  }
-
-  async getFullUsersTable(): Promise<Config[]> {
-    try {
-      const connection = await dbConnection;
-      const query = `
-        SELECT
-            users.*,
-            certificates.descr as description,
-            ca.cert as certificateAuthority,
-            certificates.prvkey as privateKey,
-            certificates.cert as certificate,
-            openvpn_config.data_ciphers as dataCiphers,
-            openvpn_config.data_ciphers_fallback as dataCiphersFallback,
-            openvpn_config.tls as tlsStaticKey,
-            openvpn_config.dev_mode as devMode,
-            openvpn_config.digest as digest,
-            openvpn_config.localport as localPort,
-            openvpn_config.protocol as protocol
-        FROM
-            users
-        INNER JOIN
-            openvpn_config ON users.vpnid = openvpn_config.vpnid
-        INNER JOIN
-            ca ON openvpn_config.caref = ca.refid
-        INNER JOIN
-            certificates ON openvpn_config.description = certificates.descr
-        `;
-      return new Promise((resolve, reject) => {
-        connection.query<Config[]>(query, (err, rows) => {
-          if (err) {
-            reject(err);
-          } else {
-            resolve(rows);
-          }
-        });
-      });
-    } catch (err) {
-      throw new Error("Error querying to the database");
-    }
-  }
-
-  async getCertificateAuthorities(): Promise<CertificateAuthority[]> {
-    try {
-      const connection = await dbConnection;
-      return new Promise((resolve, reject) => {
-        connection.query<CertificateAuthority[]>(
-          "SELECT * FROM ca",
-          (err, rows) => {
-            if (err) {
-              reject(err);
-            } else {
-              resolve(rows);
-            }
-          }
-        );
-      });
-    } catch (err) {
-      throw new Error("Error querying database");
-    }
-  }
-
-  async getCertificates(): Promise<Certificate[]> {
-    try {
-      const connection = await dbConnection;
-      return new Promise((resolve, reject) => {
-        connection.query<Certificate[]>(
-          "SELECT * FROM certificates",
-          (err, rows) => {
-            if (err) {
-              reject(err);
-            } else {
-              resolve(rows);
-            }
-          }
-        );
-      });
-    } catch (err) {
-      throw new Error("Error querying database");
-    }
-  }
-
-  async getOpenVpnConfigs(): Promise<Config[]> {
-    try {
-      const connection = await dbConnection;
-      return new Promise((resolve, reject) => {
-        connection.query<Config[]>(
-          "SELECT * FROM openvpn_config",
-          (err, rows) => {
-            if (err) {
-              reject(err);
-            } else {
-              resolve(rows);
-            }
-          }
-        );
-      });
-    } catch (err) {
-      throw new Error("Error querying database");
-    }
-  }
-
-  async getServerCerts(): Promise<User[]> {
-    try {
-      const connection = await dbConnection;
-      return new Promise((resolve, reject) => {
-        connection.query<User[]>("SELECT * FROM server_certs", (err, rows) => {
           if (err) {
             reject(err);
           } else {

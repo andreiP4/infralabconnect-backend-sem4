@@ -14,7 +14,9 @@ const verifyToken = (req: Request, res: Response, next: () => void) => {
     return res
       .status(401)
       .send(
-        "Authorization header is required and should be in format '<token>'"
+        //"Authorization header is required and should be in format '<token>'"
+        "UNAUTHORIZED"
+        //Same reason as in auth controller
       );
   }
 
@@ -26,7 +28,11 @@ const verifyToken = (req: Request, res: Response, next: () => void) => {
     if (decoded && typeof decoded === "object" && decoded.role === "student") {
       next();
     } else {
-      return res.status(403).send("User role is not allowed");
+      return res.status(403).send(
+        "User role is not allowed"
+        //Or we can say
+        //"ACCESS_FORBIDDEN"
+      );
     }
   });
 };

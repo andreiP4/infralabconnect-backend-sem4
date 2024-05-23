@@ -4,7 +4,6 @@ import qs from "querystring";
 import dotenv from "dotenv";
 import { UserService } from "../service/user-service";
 import jwt from "jsonwebtoken";
-import { emit } from "process";
 dotenv.config();
 
 const userService = new UserService();
@@ -12,12 +11,33 @@ const userService = new UserService();
 const SECRET_KEY = process.env.SECRET_KEY || "";
 
 const generateTokens = (role: string, email: string) => {
-  const accessToken = jwt.sign({ role: role, email: email }, SECRET_KEY, {
-    expiresIn: "15m",
-  });
-  const refreshToken = jwt.sign({ role: role, email: email }, SECRET_KEY, {
-    expiresIn: "20m",
-  });
+  //remove this after testing
+  var accessToken;
+  var refreshToken;
+if (email === "a.niculescu@student.fontys.nl") {
+    accessToken = jwt.sign({ role: "teacher", sub: email }, SECRET_KEY, {
+      expiresIn: "1m",
+    });
+    refreshToken = jwt.sign({ role: "teacher", sub: email }, SECRET_KEY, {
+      expiresIn: "20m",
+    });
+  }
+  else {
+    accessToken = jwt.sign({ role: role, sub: email }, SECRET_KEY, {
+      expiresIn: "15m",
+    });
+    refreshToken = jwt.sign({ role: role, sub: email }, SECRET_KEY, {
+      expiresIn: "20m",
+    });
+  }
+  //put this back after testing
+  // const accessToken = jwt.sign({ role: role, sub: email }, SECRET_KEY, {
+  //   expiresIn: "15m",
+  // });
+  // const refreshToken = jwt.sign({ role: role, sub: email }, SECRET_KEY, {
+  //   expiresIn: "20m",
+  // });
+  
   return { accessToken, refreshToken };
 };
 const router = express.Router();
@@ -27,7 +47,12 @@ router.get("/authorize", async (req: Request, res: Response) => {
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return res.status(401).json({
       error:
-        "Authorization header is required and should be in format 'Bearer <token>'",
+        "UNAUTHORIZED"
+        //"Authorization header is required and should be in format 'Bearer <token>'",
+        // I think it's better for security purposes if we don't say why the program is not running
+        // (=> possible attackers can just figure things out from the error and change their attack)
+        // Instead we just say the reason why you're not allowed
+        // This way we keep them guessing
     });
   }
   const token = authHeader.split(" ")[1];
@@ -58,7 +83,8 @@ router.get("/authorize", async (req: Request, res: Response) => {
         refreshToken,
       });
     } else {
-      res.status(404).json({ error: "Email of the user is not in database!" });
+      res.status(401).json({ error: "UNAUTHORIZED" });
+      // Same reason as above
     }
   } catch (error) {
     console.error(error);
@@ -83,8 +109,8 @@ router.get("/exchange", async (req: Request, res: Response) => {
       client_id: process.env.CLIENT_ID,
       client_secret: process.env.CLIENT_SECRET,
     });
-    console.log(data);
-    console.log(tokenUrl);
+    // console.log(data);
+    // console.log(tokenUrl);
     try {
       const response = await axios.post(tokenUrl, data, {
         headers: {
@@ -98,6 +124,9 @@ router.get("/exchange", async (req: Request, res: Response) => {
     }
   } else {
     res.status(400).json({ error: "No authorization code provided" });
+    //res.status(401).json({ error: "UNAUTHORIZED" });
+    // This one is debatable, depends on if we want to keep this for debugging purposes
+    // Or we can just remove this and make it more ambiguous
   }
 });
 
@@ -111,25 +140,29 @@ router.post("/refresh-token", async (req: Request, res: Response) => {
 
   if (!refreshToken) {
     return res.status(400).json({ error: "Refresh token is required" });
+    //return res.status(401).json({ error: "UNAUTHORIZED" });
+    // Same as before
   }
 
   try {
     const decoded = jwt.verify(refreshToken, SECRET_KEY);
-    const payload = decoded as unknown as { role: string; email: string };
-    const { role, email } = payload;
+    const payload = decoded as unknown as { role: string; sub: string };
+    const { role, sub } = payload;
 
     const { accessToken, refreshToken: newRefreshToken } = generateTokens(
       role,
-      email
+      sub
     );
 
-    res.json({
+    res.status(200).send({
       accessToken,
       refreshToken: newRefreshToken,
     });
   } catch (error) {
     console.error(error);
     res.status(401).json({ error: "Invalid refresh token" });
+    //res.status(401).json({ error: "UNAUTHORIZED" });
+    // Same as before
   }
 });
 
