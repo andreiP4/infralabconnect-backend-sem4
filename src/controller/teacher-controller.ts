@@ -14,13 +14,11 @@ const verifyToken = (req: Request, res: Response, next: () => void) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader) {
-    return res
-      .status(401)
-      .send(
-        //"Authorization header is required and should be in format '<token>'"
-        "UNAUTHORIZED"
-        //Same reasons as in auth controller
-      );
+    return res.status(401).send(
+      //"Authorization header is required and should be in format '<token>'"
+      "UNAUTHORIZED"
+      //Same reasons as in auth controller
+    );
   }
 
   const token = authHeader.split(" ")[1];
@@ -102,29 +100,25 @@ router.post(
   }
 );
 
-router.get(
-  "/run-scripts",
-  verifyToken,
-  async (req: Request, res: Response) => {
-    try {
-      const scripts = [
-        "py_curl_ca",
-        "py_curl_certs",
-        "py_curl_server_certs",
-        "py_curl_ovpn",
-        "py_import_users",
-      ];
-      for (const script of scripts) {
-        const result = await teacherService.runScript(script);
-        console.log(result);
-      }
-      res.send("Scripts executed successfully");
-    } catch (error) {
-      console.error(error);
-      res.status(500).json({ error: "Failed to run scripts" });
+router.get("/run-scripts", verifyToken, async (req: Request, res: Response) => {
+  try {
+    const scripts = [
+      "py_curl_ca",
+      "py_curl_certs",
+      "py_curl_server_certs",
+      "py_curl_ovpn",
+      "py_import_users",
+    ];
+    for (const script of scripts) {
+      const result = await teacherService.runScript(script);
+      console.log(result);
     }
+    res.send("Scripts executed successfully");
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Failed to run scripts" });
   }
-);
+});
 
 router.post("/teachers", verifyToken, async (req: Request, res: Response) => {
   try {
@@ -198,4 +192,35 @@ router.get("/export-csv", verifyToken, async (req, res) => {
   }
 });
 
+router.post("/student", verifyToken, async (req: Request, res: Response) => {
+  try {
+    const { email, vpnId } = req.body;
+    if (!email) {
+      return res.status(400).send("Missing email parameter");
+    }
+    const newStudent = await teacherService.createStudent(email, vpnId);
+    res.status(201).send(newStudent);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Error creating student");
+  }
+});
+
+router.delete(
+  "/student/:email",
+  verifyToken,
+  async (req: Request, res: Response) => {
+    try {
+      const email = req.params.email;
+      if (!email) {
+        return res.status(400).send("Missing email parameter");
+      }
+      const message = await teacherService.deleteStudentByEmail(email);
+      res.send(message);
+    } catch (err) {
+      console.error(err);
+      res.status(500).send("Error deleting student");
+    }
+  }
+);
 export default router;

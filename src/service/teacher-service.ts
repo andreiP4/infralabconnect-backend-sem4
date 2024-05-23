@@ -284,4 +284,46 @@ export class TeacherService {
       return "Error exporting CSV";
     }
   }
+
+  async createStudent(email: string, vpnId: number): Promise<string> {
+    try {
+      const connection = await dbConnection;
+      return new Promise((resolve, reject) => {
+        connection.query<User[]>(
+          "INSERT INTO users (email,vpnid) VALUES (?,?)",
+          [email, vpnId],
+          (err, result) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve("New student created with email: " + email);
+            }
+          }
+        );
+      });
+    } catch (err) {
+      throw new Error("Error creating student");
+    }
+  }
+
+  async deleteStudentByEmail(email: string): Promise<string> {
+    try {
+      const connection = await dbConnection;
+      return new Promise((resolve, reject) => {
+        connection.query<User[]>(
+          "DELETE FROM users WHERE email =?",
+          [email],
+          (err, result) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve("Student deleted with email: " + email);
+            }
+          }
+        );
+      });
+    } catch (err) {
+      throw new Error("Error deleting student");
+    }
+  }
 }
