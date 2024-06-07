@@ -23,13 +23,13 @@ describe('UserService', () => {
 
   describe('getFile', () => {
     it('should generate and return the OpenVPN config file path', async () => {
-      const email = 'test@example.com';
+      const email = 'max.cornelissen@student.fontys.nl ';
       const expectedFilePath = path.join(__dirname, 'openvpn_config.ovpn');
 
       // Mock the database query response
       mockDbConnection.query.mockImplementation((query: string, params: any, callback: any) => {
         callback(null, [{
-          email: 'test@example.com',
+          email: 'max.cornelissen@student.fontys.nl ',
           certificateAuthority: 'mockCA',
           privateKey: 'mockPrivateKey',
           certificate: 'mockCertificate',
@@ -81,10 +81,10 @@ describe('UserService', () => {
 
   describe('checkEmailExists', () => {
     it('should return true if the email exists', async () => {
-      const email = 'test@example.com';
+      const email = 'max.cornelissen@student.fontys.nl ';
 
       // Mock the database query response
-      mockDbConnection.query.mockResolvedValue([{ email: 'test@example.com' }]);
+      mockDbConnection.query.mockResolvedValue([{ email: 'max.cornelissen@student.fontys.nl ' }]);
 
       const result = await userService.checkEmailExists(email);
 
