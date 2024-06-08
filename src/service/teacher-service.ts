@@ -21,7 +21,7 @@ export class TeacherService {
         });
       });
     } catch (err) {
-      throw new Error("Error querying database");
+      throw new Error("Error fetching results");
     }
   }
 
@@ -55,6 +55,7 @@ export class TeacherService {
       const connection = await dbConnection;
       const query = `
         SELECT
+            row_number() over (order by users.vpnid, users.email) as row,
             users.*,
             ca.cert as certificateAuthority,
             certificates.prvkey as privateKey,
@@ -76,6 +77,8 @@ export class TeacherService {
             ca ON openvpn_config.caref = ca.refid
         INNER JOIN
             certificates ON openvpn_config.description = certificates.descr
+        ORDER BY
+            users.vpnid ASC
         `;
 
       return new Promise((resolve, reject) => {
@@ -90,7 +93,7 @@ export class TeacherService {
         });
       });
     } catch (err) {
-      throw new Error("Error querying database");
+      throw new Error("Error fetching results");
     }
   }
 

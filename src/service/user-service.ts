@@ -34,10 +34,8 @@ export class UserService {
             users.email = ?
         `;
 
-      //Used parameterized queries
       const rows = await new Promise<UserConfigFile[]>((resolve, reject) => {
         connection.query<UserConfigFile[]>(query, [email], (err, rows) => {
-          //Error handling to make sure not to leak sensitive info
           if (err) {
             reject(err);
           } else if (rows.length === 0) {
@@ -74,22 +72,19 @@ export class UserService {
 
       const filePath = path.join(__dirname, "openvpn_config.ovpn");
 
-      // Check if the directory exists and is writable
       if (!fs.existsSync(path.dirname(filePath))) {
         fs.mkdirSync(path.dirname(filePath), { recursive: true });
       }
 
-      // Write the file
       fs.writeFileSync(filePath, openvpnConfig);
 
-      // Check if the file was written successfully
       if (!fs.existsSync(filePath)) {
         throw new Error("Error writing OpenVPN config file");
       }
 
       return filePath;
     } catch (err) {
-      throw new Error("Error querying database");
+      throw new Error("Error fetching results");
     }
   }
 
@@ -110,7 +105,7 @@ export class UserService {
         );
       });
     } catch (err) {
-      throw new Error("Error querying database");
+      throw new Error("Error fetching results");
     }
   }
 }

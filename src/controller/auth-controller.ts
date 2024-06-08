@@ -12,8 +12,8 @@ const SECRET_KEY = process.env.SECRET_KEY || "";
 
 const generateTokens = (role: string, email: string) => {
   //remove this after testing
-  var accessToken;
-  var refreshToken;
+  var accessToken: string;
+  var refreshToken: string;
 if (email === "a.niculescu@student.fontys.nl") {
     accessToken = jwt.sign({ role: "teacher", sub: email }, SECRET_KEY, {
       expiresIn: "10m",
@@ -46,13 +46,7 @@ router.get("/authorize", async (req: Request, res: Response) => {
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return res.status(401).json({
-      error:
-        "UNAUTHORIZED"
-        //"Authorization header is required and should be in format 'Bearer <token>'",
-        // I think it's better for security purposes if we don't say why the program is not running
-        // (=> possible attackers can just figure things out from the error and change their attack)
-        // Instead we just say the reason why you're not allowed
-        // This way we keep them guessing
+      error: "UNAUTHORIZED"
     });
   }
   const token = authHeader.split(" ")[1];
@@ -84,15 +78,13 @@ router.get("/authorize", async (req: Request, res: Response) => {
       });
     } else {
       res.status(401).json({ error: "UNAUTHORIZED" });
-      // Same reason as above
     }
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: "Error verifying email" });
+    res.status(500).json({ error: "Authorization error" });
   }
 });
 
-// Exchange the authorization code for an access token
 router.get("/exchange", async (req: Request, res: Response) => {
   const authorizationCode = Array.isArray(req.query.code)
     ? req.query.code[0]
@@ -109,8 +101,6 @@ router.get("/exchange", async (req: Request, res: Response) => {
       client_id: process.env.CLIENT_ID,
       client_secret: process.env.CLIENT_SECRET,
     });
-    // console.log(data);
-    // console.log(tokenUrl);
     try {
       const response = await axios.post(tokenUrl, data, {
         headers: {
@@ -124,9 +114,6 @@ router.get("/exchange", async (req: Request, res: Response) => {
     }
   } else {
     res.status(400).json({ error: "No authorization code provided" });
-    //res.status(401).json({ error: "UNAUTHORIZED" });
-    // This one is debatable, depends on if we want to keep this for debugging purposes
-    // Or we can just remove this and make it more ambiguous
   }
 });
 
@@ -139,9 +126,7 @@ router.post("/refresh-token", async (req: Request, res: Response) => {
   const { refreshToken } = req.body;
 
   if (!refreshToken) {
-    return res.status(400).json({ error: "Refresh token is required" });
-    //return res.status(401).json({ error: "UNAUTHORIZED" });
-    // Same as before
+    return res.status(401).json({ error: "UNAUTHORIZED" });
   }
 
   try {
@@ -160,9 +145,7 @@ router.post("/refresh-token", async (req: Request, res: Response) => {
     });
   } catch (error) {
     console.error(error);
-    res.status(401).json({ error: "Invalid refresh token" });
-    //res.status(401).json({ error: "UNAUTHORIZED" });
-    // Same as before
+    res.status(401).json({ error: "UNAUTHORIZED" });
   }
 });
 

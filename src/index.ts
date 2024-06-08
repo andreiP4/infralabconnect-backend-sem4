@@ -22,21 +22,17 @@ app.use((req, res, next) => {
   next();
 });
 
-// Body parser middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
-// Import and use your controller
 app.use("/user", userController);
 app.use("/teacher", teacherController);
 app.use("/auth", authController);
 
-// Handling 404
 app.use((req, res, next) => {
   res.status(404).send("Not Found");
 });
 
-// Error handler
 app.use(
   (
     err: any,

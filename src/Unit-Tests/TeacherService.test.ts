@@ -49,7 +49,7 @@ describe('TeacherService', () => {
       };
       mockDbConnection.query.mockResolvedValue(mockConnection);
 
-      await expect(teacherService.getUsers()).rejects.toThrow('Error querying database');
+      await expect(teacherService.getUsers()).rejects.toThrow('Error fetching results');
     });
   });
 
@@ -99,7 +99,7 @@ describe('TeacherService', () => {
       };
       mockDbConnection.query.mockResolvedValue(mockConnection);
 
-      await expect(teacherService.teacherTable()).rejects.toThrow('Error querying database');
+      await expect(teacherService.teacherTable()).rejects.toThrow('Error fetching results');
     });
   });
 
@@ -199,7 +199,7 @@ describe('TeacherService', () => {
       };
       mockDbConnection.query.mockResolvedValue(mockConnection);
 
-      await expect(teacherService.getAllTeachers()).rejects.toThrow('Error querying database');
+      await expect(teacherService.getAllTeachers()).rejects.toThrow('Error fetching results');
     });
   });
 

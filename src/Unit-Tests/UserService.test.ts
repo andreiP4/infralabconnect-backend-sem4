@@ -64,7 +64,7 @@ describe('UserService', () => {
         callback(new Error('Database query failed'), null);
       });
 
-      await expect(userService.getFile(email)).rejects.toThrow('Error querying database');
+      await expect(userService.getFile(email)).rejects.toThrow('Error fetching results');
     });
 
     it('should throw an error if no matching records are found', async () => {
@@ -96,10 +96,10 @@ describe('UserService', () => {
 
       // Mock the database query response
       mockDbConnection.query.mockImplementation((query: string, params: any, callback: any) => {
-        callback(new Error('Error querying database'), null);
+        callback(new Error('Error fetching results'), null);
       });
 
-      await expect(userService.checkEmailExists(email)).rejects.toThrow('Error querying database');
+      await expect(userService.checkEmailExists(email)).rejects.toThrow('Error fetching results');
     });
   });
 });

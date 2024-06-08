@@ -15,9 +15,7 @@ const verifyToken = (req: Request, res: Response, next: () => void) => {
 
   if (!authHeader) {
     return res.status(401).send(
-      //"Authorization header is required and should be in format '<token>'"
       "UNAUTHORIZED"
-      //Same reasons as in auth controller
     );
   }
 
@@ -30,9 +28,7 @@ const verifyToken = (req: Request, res: Response, next: () => void) => {
       next();
     } else {
       return res.status(403).send(
-        "User role is not allowed"
-        //Or we can say
-        //"ACCESS_FORBIDDEN"
+        "FORBIDDEN"
       );
     }
   });
@@ -55,7 +51,7 @@ router.get("/main", verifyToken, async (req: Request, res: Response) => {
     res.send(serverCerts);
   } catch (err) {
     console.error(err);
-    res.status(500).send("Error querying database");
+    res.status(500).send("Error fetching results");
   }
 });
 
@@ -124,7 +120,7 @@ router.post("/teachers", verifyToken, async (req: Request, res: Response) => {
   try {
     const { email } = req.body;
     if (!email) {
-      return res.status(400).send("Missing email parameter");
+      return res.status(400).send("BAD_REQUEST");
     }
     const newTeacher = await teacherService.createTeacher(email);
     res.status(201).send(newTeacher);
@@ -148,7 +144,7 @@ router.put("/teachers", verifyToken, async (req: Request, res: Response) => {
   try {
     const { newEmail, oldEmail } = req.body;
     if (!newEmail || !oldEmail) {
-      return res.status(400).send("Missing parameters");
+      return res.status(400).send("BAD_REQUEST");
     }
     const message = await teacherService.updateTeacherEmail(newEmail, oldEmail);
     res.send(message);
@@ -165,7 +161,7 @@ router.delete(
     try {
       const email = req.params.email;
       if (!email) {
-        return res.status(400).send("Missing email parameter");
+        return res.status(400).send("BAD_REQUEST");
       }
       const message = await teacherService.deleteTeacherByEmail(email);
       res.send(message);
@@ -196,7 +192,7 @@ router.post("/student", verifyToken, async (req: Request, res: Response) => {
   try {
     const { email, vpnId } = req.body;
     if (!email) {
-      return res.status(400).send("Missing email parameter");
+      return res.status(400).send("BAD_REQUEST");
     }
     const newStudent = await teacherService.createStudent(email, vpnId);
     res.status(201).send(newStudent);
@@ -213,7 +209,7 @@ router.delete(
     try {
       const email = req.params.email;
       if (!email) {
-        return res.status(400).send("Missing email parameter");
+        return res.status(400).send("BAD_REQUEST");
       }
       const message = await teacherService.deleteStudentByEmail(email);
       res.send(message);
