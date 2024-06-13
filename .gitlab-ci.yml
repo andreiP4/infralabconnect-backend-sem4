@@ -6,16 +6,13 @@ build-backend:
   stage: build
   script:
     - npm install
-    - cp /var/www/backend/.env .
-    - cp /var/www/backend/db.ts .
+    - sudo cp /var/www/backend/.env .
+    - sudo cp /var/www/backend/db.ts .
+    - ls -a
     - npm run build
   artifacts:
     paths:
       - dist/
-  before_script:
-    - sudo chmod -R +w /var/www/backend
-    - sudo chown -R gitlab-runner:gitlab-runner /var/www/backend 
-    - sudo chown -R gitlab-runner:gitlab-runner .
 deploy-backend:
   stage: deploy
   script:
