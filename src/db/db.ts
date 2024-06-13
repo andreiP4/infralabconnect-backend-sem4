@@ -5,7 +5,7 @@ import dotenv from "dotenv";
 dotenv.config();
 var dbConnection: Promise<mysql.Connection>;
 
-if (process.env.SSH_USERNAME) {
+if (process.env.ENV === "DEV") {
   const dbServer = {
     host: process.env.DB_HOST!,
     port: parseInt(process.env.DB_PORT!, 10),
