@@ -7,6 +7,9 @@ node_modules
 # environment variables
 .env
 
+#db connection
+src/db/*
+
 # built ts files
 dist/**/*
 
