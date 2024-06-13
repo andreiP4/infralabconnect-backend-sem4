@@ -2,8 +2,9 @@ import express, { Request, Response } from "express";
 import { UserService } from "../service/user-service";
 import fs from "fs";
 import jwt from "jsonwebtoken";
+import { dbConnection } from "../db/db";
 const router = express.Router();
-const userService = new UserService();
+const userService = new UserService(dbConnection);
 
 const SECRET_KEY = process.env.SECRET_KEY || "";
 
@@ -11,11 +12,7 @@ const verifyToken = (req: Request, res: Response, next: () => void) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader) {
-    return res
-      .status(401)
-      .send(
-        "UNAUTHORIZED"
-      );
+    return res.status(401).send("UNAUTHORIZED");
   }
 
   const token = authHeader.split(" ")[1];
@@ -26,9 +23,7 @@ const verifyToken = (req: Request, res: Response, next: () => void) => {
     if (decoded && typeof decoded === "object" && decoded.role === "student") {
       next();
     } else {
-      return res.status(403).send(
-        "FORBIDDEN"
-      );
+      return res.status(403).send("FORBIDDEN");
     }
   });
 };
