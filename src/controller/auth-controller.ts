@@ -43,7 +43,7 @@ const generateTokens = (role: string, email: string) => {
 const router = express.Router();
 router.get("/authorize", async (req: Request, res: Response) => {
   const authHeader = req.headers.authorization;
-
+  console.log("start")
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return res.status(401).json({
       error: "UNAUTHORIZED",
@@ -58,9 +58,11 @@ router.get("/authorize", async (req: Request, res: Response) => {
         Authorization: `Bearer ${token}`,
       },
     });
+    console.log("got fhict response")
     const exists = await userService.checkEmailExists(
       response.data.mail as string
     );
+    console.log("got db response")
     if (exists) {
       var role: string = "none";
       var email: string = "none";

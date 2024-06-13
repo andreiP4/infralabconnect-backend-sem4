@@ -63,4 +63,6 @@ else {
   });
 }
 
+console.log(dbConnection, "got db conn")
+
 export { dbConnection };
