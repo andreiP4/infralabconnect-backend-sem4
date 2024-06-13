@@ -14,7 +14,7 @@ build-backend:
       - dist/
   before_script:
     - sudo chmod -R +w /var/www/backend
-    - sudo chmod -R +w dist/
+    - sudo chmod -R +w src/dist/
 
 deploy-backend:
   stage: deploy
