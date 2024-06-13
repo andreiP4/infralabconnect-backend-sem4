@@ -8,6 +8,7 @@ build-backend:
     - npm install
     - sudo cp /var/www/backend/.env .
     - sudo cp /var/www/backend/db.ts .
+    - ls -a
     - npm run build
   artifacts:
     paths:
