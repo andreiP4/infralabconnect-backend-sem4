@@ -12,6 +12,9 @@ build-backend:
   artifacts:
     paths:
       - dist/
+  before_script:
+    - chmod -R +w /var/www/backend
+    - chmod -R +w dist/
 
 deploy-backend:
   stage: deploy
