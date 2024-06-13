@@ -7,9 +7,9 @@ import { User } from "../model/user";
 
 export class UserService {
 
-  private connection: Promise<mysql.Connection>;
+  private connection: Promise<mysql.Connection> | mysql.Connection;
 
-  constructor(connection: Promise<mysql.Connection>) {
+  constructor(connection: Promise<mysql.Connection> | mysql.Connection) {
     this.connection = connection || dbConnection;
   }
 

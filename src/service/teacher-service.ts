@@ -11,9 +11,9 @@ import mysql from "mysql2";
 
 export class TeacherService {
 
-  private connection: Promise<mysql.Connection>;
+  private connection: Promise<mysql.Connection> | mysql.Connection;
 
-  constructor(connection: Promise<mysql.Connection>) {
+  constructor(connection: Promise<mysql.Connection> | mysql.Connection) {
     this.connection = connection || dbConnection;
   }
 
