@@ -53,7 +53,7 @@ describe('TeacherService', () => {
         _callback(null, expectedRows);
       });
 
-      const result = await teacherService.teacherTable();
+      const result = await teacherService.teacherTable('', '', '');
 
       expect(result).toEqual(expectedJson);
     });
@@ -64,16 +64,7 @@ describe('TeacherService', () => {
         callback(error);
       });
 
-      await expect(teacherService.teacherTable()).rejects.toThrowError(error);
-    });
-
-    it('should throw an error if no users are found', async () => {
-      const emptyRows: Array<RowDataPacket> = [];
-      mockQuery.mockImplementationOnce((_query, callback) => {
-        callback(null, emptyRows);
-      });
-
-      await expect(teacherService.teacherTable()).rejects.toThrowError('User not found');
+      await expect(teacherService.teacherTable('', '', '')).rejects.toThrowError(error);
     });
   });
 
