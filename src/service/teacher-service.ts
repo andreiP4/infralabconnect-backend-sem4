@@ -6,6 +6,7 @@ import fs from "fs";
 import { parse } from "csv-parse";
 import { exec } from "child_process";
 import path from "path";
+import { VpnId } from "../model/vpnid";
 import mysql from "mysql2";
 
 export class TeacherService {
@@ -49,7 +50,7 @@ export class TeacherService {
           if (error) {
             reject(error);
           } else {
-            resolve(results);
+            resolve(results); 
           }
         });
       });
@@ -58,12 +59,32 @@ export class TeacherService {
     }
   }
 
-  async teacherTable(): Promise<string> {
+  async getUser(email: string, vpnid: string): Promise<User[]> {
     try {
       const connection = await this.connection;
-      const query = `
+      const sql =
+        "SELECT * FROM users WHERE email = ? AND vpnid = ?";
+      const data = [email, vpnid];
+      return new Promise((resolve, reject) => {
+        connection.query<User[]>(sql, data, (error, results) => {
+          if (error) {
+            reject(error);
+          } else {
+            resolve(results); 
+          }
+        });
+      });
+    } catch (err) {
+      throw new Error("Error fetching results");
+    }
+  } 
+
+  async teacherTable(query: string, filter: string, order: string): Promise<string> {
+    try {
+      const connection = await this.connection;
+      var dbQuery = ` 
         SELECT
-            row_number() over (order by users.vpnid, users.email) as row,
+            ROW_NUMBER() OVER (ORDER BY users.vpnid, users.email) as row_no,
             users.*,
             ca.cert as certificateAuthority,
             certificates.prvkey as privateKey,
@@ -85,16 +106,30 @@ export class TeacherService {
             ca ON openvpn_config.caref = ca.refid
         INNER JOIN
             certificates ON openvpn_config.description = certificates.descr
-        ORDER BY
-            users.vpnid ASC
+          
         `;
 
+        if (query.length > 0) {
+          const q = query.split('"')[1]
+          dbQuery += `WHERE users.email LIKE '%${q}%@student.fontys.nl'
+          `;
+        }
+
+        if (filter === "email") {
+          dbQuery += `ORDER BY users.email ${order}, row_no
+          `;
+        }
+        else if (filter === "vpnid") {
+          dbQuery += `ORDER BY users.vpnid ${order}, row_no
+          `;
+        }
+
       return new Promise((resolve, reject) => {
-        connection.query<UserConfigFile[]>(query, (err, rows) => {
+        connection.query<UserConfigFile[]>(dbQuery, (err, rows) => {
           if (err) {
             reject(err);
           } else if (rows.length === 0) {
-            reject(new Error("User not found"));
+            reject(new Error("No results"));
           } else {
             resolve(JSON.stringify(rows));
           }
@@ -215,7 +250,24 @@ export class TeacherService {
         });
       });
     } catch (err) {
-      throw new Error("Error fetching teachers");
+      throw new Error("Error fetching results");
+    }
+  }
+
+  async getVpnIds(): Promise<any[]> {
+    try {
+      const connection = await dbConnection;
+      return new Promise((resolve, reject) => {
+        connection.query<VpnId[]>("SELECT CAST(vpnid AS SIGNED) AS id FROM openvpn_config ORDER BY id", (err, rows) => {
+          if (err) {
+            reject(err);
+          } else {
+            resolve(rows)
+          }
+        });
+      });
+    } catch (err) {
+      throw new Error("Error fetching results");
     }
   }
 

@@ -42,9 +42,12 @@ router.put("/users", verifyToken, async (req: Request, res: Response) => {
   }
 });
 
-router.get("/main", verifyToken, async (req: Request, res: Response) => {
+router.get("/main/:query/:filter/:order", verifyToken, async (req: Request, res: Response) => {
   try {
-    const serverCerts = await teacherService.teacherTable();
+    const query = req.params.query;
+    const filter = req.params.filter;
+    const order = req.params.order;
+    const serverCerts = await teacherService.teacherTable(query, filter, order);
     res.send(serverCerts);
   } catch (err) {
     console.error(err);
@@ -133,7 +136,7 @@ router.get("/teachers", verifyToken, async (req: Request, res: Response) => {
     res.send(teachers);
   } catch (err) {
     console.error(err);
-    res.status(500).send("Error fetching teachers");
+    res.status(500).send("Error fetching results");
   }
 });
 
@@ -188,7 +191,7 @@ router.get("/export-csv", verifyToken, async (req, res) => {
 router.post("/student", verifyToken, async (req: Request, res: Response) => {
   try {
     const { email, vpnId } = req.body;
-    if (!email) {
+    if (!email || !vpnId) {
       return res.status(400).send("BAD_REQUEST");
     }
     const newStudent = await teacherService.createStudent(email, vpnId);
@@ -216,4 +219,30 @@ router.delete(
     }
   }
 );
+
+router.get("/vpnids", verifyToken, async (req: Request, res: Response) => {
+  try {
+    const vpnids = await teacherService.getVpnIds();
+    res.send(vpnids);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Error fetching results");
+  }
+});
+
+router.get("/student/:email/:vpnid", verifyToken, async (req: Request, res: Response) => {
+  try {
+    const email = req.params.email;
+    const vpnid = req.params.vpnid;
+    if (!email || !vpnid) {
+      return res.status(400).send("BAD_REQUEST");
+    }
+    const student = await teacherService.getUser(email, vpnid);
+    res.send(student);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Error fetching results");
+  }
+})
+
 export default router;
