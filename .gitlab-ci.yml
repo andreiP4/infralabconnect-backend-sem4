@@ -4,6 +4,8 @@ stages:
 
 build-frontend:
   stage: build
+  tags:
+    - shared
   script:
     - npm install
     - npm run build
@@ -13,6 +15,8 @@ build-frontend:
 
 deploy-frontend:
   stage: deploy
+  tags:
+    - shared
   script:
     - cd /var/www/backend/dist
     - sudo forever stopall
