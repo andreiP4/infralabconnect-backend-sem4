@@ -1,10 +1,11 @@
 import express from "express";
-import session from "express-session";
 import cors from "cors";
 import dotenv from "dotenv";
 import userController from "./controller/user-controller";
 import teacherController from "./controller/teacher-controller";
 import authController from "./controller/auth-controller";
+import swaggerjsdoc from "swagger-jsdoc";
+import swaggerUi from "swagger-ui-express";
 
 dotenv.config();
 
@@ -46,4 +47,26 @@ app.use(
 );
 
 const port = process.env.PORT || "3000";
+
+const swaggerOptions = {
+  swaggerDefinition: {
+    openapi: "3.0.0",
+    info: {
+      title: "Infralab Connect API",
+      description:
+        "This API allows Fontys students and teachers to manage their OpenVPN config files.",
+      version: "latest",
+    },
+    servers: [
+      {
+        url: "https://infralab.fontysict.nl/api",
+      },
+    ],
+  },
+  apis: ["./src/controller/*.ts"],
+};
+
+const swaggerDocs = swaggerjsdoc(swaggerOptions);
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));
+
 app.listen(port, () => console.log(`Listening on ${port}...`));
