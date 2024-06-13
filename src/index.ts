@@ -9,7 +9,7 @@ import swaggerUi from "swagger-ui-express";
 
 dotenv.config();
 
-const app = express();
+export const app = express();
 
 app.use(
   cors({
