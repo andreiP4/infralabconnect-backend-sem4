@@ -15,6 +15,7 @@ build-backend:
   before_script:
     - sudo chmod -R +w /var/www/backend
     - sudo chown -R gitlab-runner:gitlab-runner /var/www/backend 
+    - sudo chown -R gitlab-runner:gitlab-runner .
 deploy-backend:
   stage: deploy
   script:
