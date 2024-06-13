@@ -3,9 +3,10 @@ import { TeacherService } from "../service/teacher-service";
 import fs from "fs";
 import multer from "multer";
 import jwt from "jsonwebtoken";
+import { dbConnection } from "../db/db";
 
 const router = express.Router();
-const teacherService = new TeacherService();
+const teacherService = new TeacherService(dbConnection);
 const upload = multer({ dest: "public/uploads/" }).single("file");
 
 const SECRET_KEY = process.env.SECRET_KEY || "";
@@ -14,9 +15,7 @@ const verifyToken = (req: Request, res: Response, next: () => void) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader) {
-    return res.status(401).send(
-      "UNAUTHORIZED"
-    );
+    return res.status(401).send("UNAUTHORIZED");
   }
 
   const token = authHeader.split(" ")[1];
@@ -27,9 +26,7 @@ const verifyToken = (req: Request, res: Response, next: () => void) => {
     if (decoded && typeof decoded === "object" && decoded.role === "teacher") {
       next();
     } else {
-      return res.status(403).send(
-        "FORBIDDEN"
-      );
+      return res.status(403).send("FORBIDDEN");
     }
   });
 };
