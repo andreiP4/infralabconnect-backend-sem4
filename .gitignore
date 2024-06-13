@@ -9,3 +9,6 @@ node_modules
 
 # built ts files
 dist/**/*
+
+#mocking vpn file
+src/service/openvpn_config.ovpn
