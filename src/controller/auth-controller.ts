@@ -4,9 +4,10 @@ import qs from "querystring";
 import dotenv from "dotenv";
 import { UserService } from "../service/user-service";
 import jwt from "jsonwebtoken";
+import { dbConnection } from "../db/db";
 dotenv.config();
 
-const userService = new UserService();
+const userService = new UserService(dbConnection);
 
 const SECRET_KEY = process.env.SECRET_KEY || "";
 
@@ -14,15 +15,14 @@ const generateTokens = (role: string, email: string) => {
   //remove this after testing
   var accessToken: string;
   var refreshToken: string;
-if (email === "a.niculescu@student.fontys.nl") {
+  if (email === "a.niculescu@student.fontys.nl") {
     accessToken = jwt.sign({ role: "teacher", sub: email }, SECRET_KEY, {
       expiresIn: "10m",
     });
     refreshToken = jwt.sign({ role: "teacher", sub: email }, SECRET_KEY, {
       expiresIn: "20m",
     });
-  }
-  else {
+  } else {
     accessToken = jwt.sign({ role: role, sub: email }, SECRET_KEY, {
       expiresIn: "15m",
     });
@@ -37,7 +37,7 @@ if (email === "a.niculescu@student.fontys.nl") {
   // const refreshToken = jwt.sign({ role: role, sub: email }, SECRET_KEY, {
   //   expiresIn: "20m",
   // });
-  
+
   return { accessToken, refreshToken };
 };
 const router = express.Router();
@@ -46,7 +46,7 @@ router.get("/authorize", async (req: Request, res: Response) => {
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return res.status(401).json({
-      error: "UNAUTHORIZED"
+      error: "UNAUTHORIZED",
     });
   }
   const token = authHeader.split(" ")[1];
