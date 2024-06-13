@@ -15,7 +15,7 @@ const generateTokens = (role: string, email: string) => {
   //remove this after testing
   var accessToken: string;
   var refreshToken: string;
-  if (email === "a.niculescu@student.fontys.nl") {
+  if (email === "a.niculescu@student.fontys.nl" || email === "i.hutupas@student.fontys.nl") {
     accessToken = jwt.sign({ role: "teacher", sub: email }, SECRET_KEY, {
       expiresIn: "10m",
     });

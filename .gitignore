@@ -7,5 +7,11 @@ node_modules
 # environment variables
 .env
 
+#db connection
+src/db/db.ts
+
 # built ts files
 dist/**/*
+
+#mocking vpn file
+src/service/openvpn_config.ovpn
