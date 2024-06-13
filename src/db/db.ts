@@ -11,7 +11,9 @@ const dbServer = {
   database: process.env.DB_NAME!,
 };
 
-const dbConnection = mysql.createConnection(dbServer);
+const dbConnection = new Promise<mysql.Connection>((resolve, reject) => {
+  mysql.createConnection(dbServer)
+});
 
 export { dbConnection };
 
