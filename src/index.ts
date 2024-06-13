@@ -8,7 +8,7 @@ import authController from "./controller/auth-controller";
 
 dotenv.config();
 
-const app = express();
+export const app = express();
 
 app.use(
   cors({
