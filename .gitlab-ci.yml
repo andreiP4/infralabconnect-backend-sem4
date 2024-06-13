@@ -13,8 +13,8 @@ build-backend:
     paths:
       - dist/
   before_script:
-    - chmod -R +w /var/www/backend
-    - chmod -R +w dist/
+    - sudo chmod -R +w /var/www/backend
+    - sudo chmod -R +w dist/
 
 deploy-backend:
   stage: deploy
