@@ -1,13 +1,21 @@
 import { dbConnection } from "../db/db";
+import mysql from "mysql2";
 import fs from "fs";
 import path from "path";
 import { UserConfigFile } from "../model/user-config";
 import { User } from "../model/user";
 
 export class UserService {
+
+  private connection: Promise<mysql.Connection>;
+
+  constructor(connection: Promise<mysql.Connection>) {
+    this.connection = connection || dbConnection;
+  }
+
   async getFile(email: string): Promise<string> {
     try {
-      const connection = await dbConnection;
+      const connection = await this.connection;
       const query = `
         SELECT
             users.email,
@@ -90,7 +98,7 @@ export class UserService {
 
   async checkEmailExists(email: string): Promise<boolean> {
     try {
-      const connection = await dbConnection;
+      const connection = await this.connection;
       return new Promise((resolve, reject) => {
         connection.query<User[]>(
           "SELECT email FROM users WHERE email = ? UNION ALL SELECT email FROM Teacher WHERE email = ?",

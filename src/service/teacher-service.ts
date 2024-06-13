@@ -6,11 +6,19 @@ import fs from "fs";
 import { parse } from "csv-parse";
 import { exec } from "child_process";
 import path from "path";
+import mysql from "mysql2";
 
 export class TeacherService {
+
+  private connection: Promise<mysql.Connection>;
+
+  constructor(connection: Promise<mysql.Connection>) {
+    this.connection = connection || dbConnection;
+  }
+
   async getUsers(): Promise<User[]> {
     try {
-      const connection = await dbConnection;
+      const connection = await this.connection;
       return new Promise((resolve, reject) => {
         connection.query<User[]>("SELECT * FROM users", (err, rows) => {
           if (err) {
@@ -32,7 +40,7 @@ export class TeacherService {
     oldVpnId: string
   ) {
     try {
-      const connection = await dbConnection;
+      const connection = await this.connection;
       const sql =
         "UPDATE users SET email = ?, vpnid = ? WHERE vpnid = ? AND email = ?";
       const data = [email, vpnId, oldVpnId, oldEmail];
@@ -52,7 +60,7 @@ export class TeacherService {
 
   async teacherTable(): Promise<string> {
     try {
-      const connection = await dbConnection;
+      const connection = await this.connection;
       const query = `
         SELECT
             row_number() over (order by users.vpnid, users.email) as row,
@@ -109,7 +117,7 @@ export class TeacherService {
             return;
           }
           try {
-            const connection = await dbConnection;
+            const connection = await this.connection;
             const email = row[0];
             const vpnId = row[1];
 
@@ -175,7 +183,7 @@ export class TeacherService {
 
   async createTeacher(email: string): Promise<string> {
     try {
-      const connection = await dbConnection;
+      const connection = await this.connection;
       return new Promise((resolve, reject) => {
         connection.query<Teacher[]>(
           "INSERT INTO Teacher (email) VALUES (?)",
@@ -196,7 +204,7 @@ export class TeacherService {
 
   async getAllTeachers(): Promise<any[]> {
     try {
-      const connection = await dbConnection;
+      const connection = await this.connection;
       return new Promise((resolve, reject) => {
         connection.query<Teacher[]>("SELECT * FROM Teacher", (err, rows) => {
           if (err) {
@@ -216,7 +224,7 @@ export class TeacherService {
     oldEmail: string
   ): Promise<string> {
     try {
-      const connection = await dbConnection;
+      const connection = await this.connection;
       return new Promise((resolve, reject) => {
         connection.query<Teacher[]>(
           "UPDATE Teacher SET email =? WHERE email =?",
@@ -237,7 +245,7 @@ export class TeacherService {
 
   async deleteTeacherByEmail(email: string): Promise<string> {
     try {
-      const connection = await dbConnection;
+      const connection = await this.connection;
       return new Promise((resolve, reject) => {
         connection.query<Teacher[]>(
           "DELETE FROM Teacher WHERE email =?",
@@ -290,7 +298,7 @@ export class TeacherService {
 
   async createStudent(email: string, vpnId: number): Promise<string> {
     try {
-      const connection = await dbConnection;
+      const connection = await this.connection;
       return new Promise((resolve, reject) => {
         connection.query<User[]>(
           "INSERT INTO users (email,vpnid) VALUES (?,?)",
@@ -311,7 +319,7 @@ export class TeacherService {
 
   async deleteStudentByEmail(email: string): Promise<string> {
     try {
-      const connection = await dbConnection;
+      const connection = await this.connection;
       return new Promise((resolve, reject) => {
         connection.query<User[]>(
           "DELETE FROM users WHERE email =?",

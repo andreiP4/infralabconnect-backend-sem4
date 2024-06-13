@@ -1,33 +1,40 @@
 import { UserService } from '../service/user-service';
 import fs from 'fs';
 import path from 'path';
+import mysql from 'mysql2';
 import { dbConnection } from '../db/db';
 
 describe('UserService', () => {
   let userService: UserService;
-  let mockDbConnection: any;
+  let mockDbConnection: Partial<mysql.Connection>;
 
   beforeEach(() => {
     mockDbConnection = {
       query: jest.fn(),
+      promise: jest.fn().mockReturnThis(),
     };
-    jest.mock('../db/db', () => ({
-      dbConnection: Promise.resolve(mockDbConnection),
+    jest.mock('mysql2', () => ({
+      dbConnection: Promise.resolve(mockDbConnection as mysql.Connection),
     }));
-    userService = new UserService();
+    userService = new UserService(Promise.resolve(mockDbConnection as mysql.Connection));
   });
 
   afterEach(() => {
     jest.clearAllMocks();
+    jest.resetModules();
   });
 
   describe('getFile', () => {
     it('should generate and return the OpenVPN config file path', async () => {
       const email = 'max.cornelissen@student.fontys.nl ';
-      const expectedFilePath = path.join(__dirname, 'openvpn_config.ovpn');
+      const expectedFilePath = path.join(
+        __dirname,
+        "../service/",
+        "openvpn_config.ovpn"
+      );
 
       // Mock the database query response
-      mockDbConnection.query.mockImplementation((query: string, params: any, callback: any) => {
+      (mockDbConnection.query as jest.Mock).mockImplementation((query: string, params: any, callback: any) => {
         callback(null, [{
           email: 'max.cornelissen@student.fontys.nl ',
           certificateAuthority: 'mockCA',
@@ -60,7 +67,7 @@ describe('UserService', () => {
       const email = 'test@example.com';
 
       // Mock the database query response
-      mockDbConnection.query.mockImplementation((query: string, params: any, callback: any) => {
+      (mockDbConnection.query as jest.Mock).mockImplementation((query: string, params: any, callback: any) => {
         callback(new Error('Database query failed'), null);
       });
 
@@ -71,7 +78,7 @@ describe('UserService', () => {
       const email = 'test@example.com';
 
       // Mock the database query response
-      mockDbConnection.query.mockImplementation((query: string, params: any, callback: any) => {
+      (mockDbConnection.query as jest.Mock).mockImplementation((query: string, params: any, callback: any) => {
         callback(null, []);
       });
 
@@ -84,8 +91,9 @@ describe('UserService', () => {
       const email = 'max.cornelissen@student.fontys.nl ';
 
       // Mock the database query response
-      mockDbConnection.query.mockResolvedValue([{ email: 'max.cornelissen@student.fontys.nl ' }]);
-
+      (mockDbConnection.query as jest.Mock).mockImplementation((query: string, params: any, callback: any) => {
+        callback(null, [{ email: 'max.cornelissen@student.fontys.nl' }]);
+      });
       const result = await userService.checkEmailExists(email);
 
       expect(result).toBe(true);
@@ -95,7 +103,7 @@ describe('UserService', () => {
       const email = 'test@example.com';
 
       // Mock the database query response
-      mockDbConnection.query.mockImplementation((query: string, params: any, callback: any) => {
+      (mockDbConnection.query as jest.Mock).mockImplementation((query: string, params: any, callback: any) => {
         callback(new Error('Error fetching results'), null);
       });
 
