@@ -3,7 +3,7 @@ import { TeacherService } from "../service/teacher-service";
 import fs from "fs";
 import multer from "multer";
 import jwt from "jsonwebtoken";
-import { dbConnection } from "../db/db";
+import { dbConnection } from "../../db";
 
 const router = express.Router();
 const teacherService = new TeacherService(dbConnection);

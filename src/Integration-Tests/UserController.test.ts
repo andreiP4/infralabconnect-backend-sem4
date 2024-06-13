@@ -1,7 +1,7 @@
 import request from "supertest";
 import { app } from "../index";
 import { UserService } from "../service/user-service";
-import { dbConnection } from "../db/db";
+import { dbConnection } from "../../db";
 import jwt from "jsonwebtoken";
 
 jest.mock("../service/user-service", () => ({

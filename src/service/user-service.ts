@@ -1,4 +1,4 @@
-import { dbConnection } from "../db/db";
+import { dbConnection } from "../../db";
 import mysql from "mysql2";
 import fs from "fs";
 import path from "path";

@@ -1,9 +1,9 @@
 import { TeacherService } from '../service/teacher-service';
-import { dbConnection } from '../db/db';
+import { dbConnection } from '../../db';
 import mysql, { RowDataPacket } from 'mysql2';
 import fs from "fs";
 
-jest.mock('../db/db', () => ({
+jest.mock('../../db', () => ({
     dbConnection: Promise.resolve({
         query: jest.fn()
     })

@@ -1,9 +1,9 @@
 import { UserService } from '../service/user-service';
-import { dbConnection } from '../db/db';
+import { dbConnection } from '../../db';
 import mysql from 'mysql2';
 import path from 'path';
 
-jest.mock('../db/db', () => ({
+jest.mock('../../db', () => ({
   dbConnection: Promise.resolve({
     query: jest.fn()
   })

@@ -2,7 +2,7 @@ import express, { Request, Response } from "express";
 import { UserService } from "../service/user-service";
 import fs from "fs";
 import jwt from "jsonwebtoken";
-import { dbConnection } from "../db/db";
+import { dbConnection } from "../../db";
 const router = express.Router();
 const userService = new UserService(dbConnection);
 

@@ -1,4 +1,4 @@
-import { dbConnection } from "../db/db";
+import { dbConnection } from "../../db";
 import { User } from "../model/user";
 import { UserConfigFile } from "../model/user-config";
 import { Teacher } from "../model/teacher";

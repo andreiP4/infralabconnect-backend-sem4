@@ -4,7 +4,7 @@ import qs from "querystring";
 import dotenv from "dotenv";
 import { UserService } from "../service/user-service";
 import jwt from "jsonwebtoken";
-import { dbConnection } from "../db/db";
+import { dbConnection } from "../../db";
 dotenv.config();
 
 const userService = new UserService(dbConnection);
