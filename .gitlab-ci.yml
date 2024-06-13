@@ -5,23 +5,21 @@ stages:
 build-backend:
   stage: build
   script:
-    - ls -a
     - npm install
     - cp /var/www/backend/.env .
     - cp /var/www/backend/db.ts .
     - npm run build
-    - ls -a
   artifacts:
     paths:
       - dist/
   before_script:
     - sudo chmod -R +w /var/www/backend
-
+    - sudo chown -R gitlab-runner:gitlab-runner /var/www/backend 
 deploy-backend:
   stage: deploy
   script:
-    - forever stopall
-    - forever start dist/src/index.js
+    - sudo forever stopall
+    - sudo forever start dist/src/index.js
 
   environment:
     name: production
