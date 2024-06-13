@@ -5,10 +5,12 @@ stages:
 build-backend:
   stage: build
   script:
+    - ls -a
     - npm install
     - cp /var/www/backend/.env .
     - cp /var/www/backend/db.ts .
     - npm run build
+    - ls -a
   artifacts:
     paths:
       - dist/
