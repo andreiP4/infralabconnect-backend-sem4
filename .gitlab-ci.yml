@@ -6,8 +6,8 @@ build-backend:
   stage: build
   script:
     - npm install
-    - sudo cp /var/www/backend/.env .
-    - sudo cp /var/www/backend/db.ts .
+    - cp /var/www/backend/.env .
+    - cp /var/www/backend/db.ts .
     - npm run build
   artifacts:
     paths:
@@ -16,8 +16,8 @@ build-backend:
 deploy-backend:
   stage: deploy
   script:
-    - sudo forever stopall
-    - sudo forever start dist/src/index.js
+    - forever stopall
+    - forever start dist/src/index.js
 
   environment:
     name: production
