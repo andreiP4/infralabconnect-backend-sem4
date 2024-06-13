@@ -16,7 +16,7 @@ deploy-backend:
   stage: deploy
   script:
     - sudo forever stopall
-    - sudo forever start dist/index.js
+    - sudo forever start dist/src/index.js
 
   environment:
     name: production
