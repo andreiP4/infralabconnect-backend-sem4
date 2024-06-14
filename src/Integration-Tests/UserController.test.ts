@@ -1,59 +1,85 @@
 import request from "supertest";
-import { app } from "../index";
+import express, { Express } from "express";
+import jwt from "jsonwebtoken";
+import fs from "fs";
+import path from "path";
 import { UserService } from "../service/user-service";
 import { dbConnection } from "../../db";
-import jwt from "jsonwebtoken";
+import fileDownloadRouter from "../controller/user-controller"; // Ajustează calea de import conform structurii tale de proiect
 
-jest.mock("../service/user-service", () => ({
-  UserService: jest.fn().mockImplementation(() => ({
-    getFile: jest.fn(),
-  })),
-}));
+// Funcție pentru a inițializa aplicația Express pentru testare
+const initializeApp = () => {
+  const app: Express = express();
+  app.use(express.json());
+  app.use("/api", fileDownloadRouter); // Montarea router-ului în cadrul aplicației
 
-describe("File Download Controller Tests", () => {
+  return app;
+};
+const UserServiceMock = jest.fn().mockImplementation(() => {
+  return {
+    getFile: jest.fn(), // Mock the getFile method
+    // Add other methods you want to mock here
+  };
+});
+// Teste automatizate pentru fileDownloadController
+describe("File Download Controller Integration Tests", () => {
+  let app: Express;
   let userService: UserService;
   const validToken = jwt.sign(
-    { role: "student" },
+    { role: "student", email: "test@example.com" },
     process.env.SECRET_KEY || "secret"
   );
 
+  beforeAll(() => {
+    app = initializeApp(); // Initialize the Express application
+    userService = new UserServiceMock(dbConnection); // Create a new instance of UserService
+  });
+
   beforeEach(() => {
-    const UserServiceMock = UserService as jest.MockedClass<typeof UserService>;
-    userService = new UserServiceMock(dbConnection);
     (userService.getFile as jest.Mock).mockClear();
   });
 
   it("should download a file successfully", async () => {
-    (userService.getFile as jest.Mock).mockResolvedValue("/path/to/file.txt");
+    const filePath = "/path/to/file.txt";
+    (userService.getFile as jest.Mock).mockResolvedValue(filePath);
 
     const res = await request(app)
-      .post("/get_file")
+      .post("/api/get_file")
       .set("Authorization", `Bearer ${validToken}`)
       .send({ email: "test@example.com" })
-      .expect("Content-Type", /application\/octet-stream/);
-    expect(res.statusCode).toEqual(200);
+      .expect(200)
+      .expect("Content-Type", "text/plain; charset=utf-8");
+
+    expect(res.text).toContain(`attachment; filename="${filePath}"`);
+    // Optionally check content disposition header
+
+    // Clean up: Delete the created file if needed
+    const absoluteFilePath = path.join(__dirname, filePath); // Ajustează calea dacă este necesar
+    if (fs.existsSync(absoluteFilePath)) {
+      fs.unlinkSync(absoluteFilePath);
+    }
   });
 
   it("should return forbidden error for unauthorized access", async () => {
     const res = await request(app)
-      .post("/get_file")
+      .post("/api/get_file")
       .send({ email: "test@example.com" })
-      .expect("Content-Type", /application\/json/);
+      .expect(403)
+      .expect("Content-Type", "text/plain; charset=utf-8");
 
-    expect(res.statusCode).toEqual(403);
-    expect(res.body.message).toEqual("FORBIDDEN");
+    expect(res.text).toBe("FORBIDDEN");
   });
 
   it("should handle non-existent file gracefully", async () => {
     (userService.getFile as jest.Mock).mockResolvedValue(null);
 
     const res = await request(app)
-      .post("/get_file")
+      .post("/api/get_file")
       .set("Authorization", `Bearer ${validToken}`)
       .send({ email: "test@example.com" })
-      .expect("Content-Type", /application\/json/);
+      .expect(404)
+      .expect("Content-Type", "text/plain; charset=utf-8");
 
-    expect(res.statusCode).toEqual(404);
-    expect(res.body.message).toEqual("File not found");
+    expect(res.text).toBe("File not found");
   });
 });

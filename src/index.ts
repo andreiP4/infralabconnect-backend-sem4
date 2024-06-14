@@ -30,24 +30,6 @@ app.use("/user", userController);
 app.use("/teacher", teacherController);
 app.use("/auth", authController);
 
-app.use((req, res, next) => {
-  res.status(404).send("Not Found");
-});
-
-app.use(
-  (
-    err: any,
-    req: express.Request,
-    res: express.Response,
-    next: express.NextFunction
-  ) => {
-    console.error(err.stack);
-    res.status(500).send("Something broke!");
-  }
-);
-
-const port = process.env.PORT || "3000";
-
 const swaggerOptions = {
   swaggerDefinition: {
     openapi: "3.0.0",
@@ -68,5 +50,23 @@ const swaggerOptions = {
 
 const swaggerDocs = swaggerjsdoc(swaggerOptions);
 app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));
+
+app.use((req, res, next) => {
+  res.status(404).send("Not Found");
+});
+
+app.use(
+  (
+    err: any,
+    req: express.Request,
+    res: express.Response,
+    next: express.NextFunction
+  ) => {
+    console.error(err.stack);
+    res.status(500).send("Something broke!");
+  }
+);
+
+const port = process.env.PORT || "3000";
 
 app.listen(port, () => console.log(`Listening on ${port}...`));
