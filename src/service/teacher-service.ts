@@ -109,9 +109,8 @@ export class TeacherService {
           
         `;
 
-        if (query.length > 0) {
-          const q = query.split('"')[1]
-          dbQuery += `WHERE users.email LIKE '%${q}%@student.fontys.nl'
+        if (query.length > 0 && query !== '""') {
+          dbQuery += `WHERE users.email LIKE '%${query}%@student.fontys.nl'
           `;
         }
 
