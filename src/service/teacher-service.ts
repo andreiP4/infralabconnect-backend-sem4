@@ -127,8 +127,8 @@ export class TeacherService {
         connection.query<UserConfigFile[]>(dbQuery, (err, rows) => {
           if (err) {
             reject(err);
-          } else if (rows.length === 0) {
-            reject(new Error("No results"));
+          // } else if (rows.length === 0) {
+          //   reject(new Error("No results"));
           } else {
             resolve(JSON.stringify(rows));
           }
@@ -240,7 +240,7 @@ export class TeacherService {
     try {
       const connection = await this.connection;
       return new Promise((resolve, reject) => {
-        connection.query<Teacher[]>("SELECT * FROM Teacher", (err, rows) => {
+        connection.query<Teacher[]>("SELECT * FROM Teacher ORDER BY email ASC", (err, rows) => {
           if (err) {
             reject(err);
           } else {
