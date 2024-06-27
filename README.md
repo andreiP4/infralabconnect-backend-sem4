@@ -67,3 +67,15 @@ Forever should restart the app whenever it crashes or stops for some reason. To 
 ```bash
 sudo forever start -m5 index.js
 ```
+
+# Troubleshooting
+
+We found that the CI/CD pipeline will sometimes fail due to insufficient permissions of the runner.
+
+A command which will temporarily fix this is:
+
+```bash
+sudo chown -R gitlab-runner:gitlab-runner /home/gitlab-runner/builds/BGKvbrH3/0/I514409/iam-group-a/
+```
+
+For more information about the CI/CD pipeline, DB connection and environment variables, refer to the `Build and Implementation` document.
