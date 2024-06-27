@@ -6,10 +6,13 @@ import teacherController from "./controller/teacher-controller";
 import authController from "./controller/auth-controller";
 import swaggerjsdoc from "swagger-jsdoc";
 import swaggerUi from "swagger-ui-express";
+import helmet from "helmet";
 
 dotenv.config();
 
 export const app = express();
+
+app.use(helmet());
 
 app.use(
   cors({
