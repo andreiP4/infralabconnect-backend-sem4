@@ -107,7 +107,6 @@ router.get("/run-scripts", verifyToken, async (req: Request, res: Response) => {
     ];
     for (const script of scripts) {
       const result = await teacherService.runScript(script);
-      console.log(result);
     }
     res.send("Scripts executed successfully");
   } catch (error) {

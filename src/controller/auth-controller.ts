@@ -12,38 +12,18 @@ const userService = new UserService(dbConnection);
 const SECRET_KEY = process.env.SECRET_KEY || "";
 
 const generateTokens = (role: string, email: string) => {
-  //remove this after testing
-  var accessToken: string;
-  var refreshToken: string;
-  if (email === "a.niculescu@student.fontys.nl" || email === "i.hutupas@student.fontys.nl") {
-    accessToken = jwt.sign({ role: "teacher", sub: email }, SECRET_KEY, {
-      expiresIn: "10m",
-    });
-    refreshToken = jwt.sign({ role: "teacher", sub: email }, SECRET_KEY, {
-      expiresIn: "20m",
-    });
-  } else {
-    accessToken = jwt.sign({ role: role, sub: email }, SECRET_KEY, {
-      expiresIn: "15m",
-    });
-    refreshToken = jwt.sign({ role: role, sub: email }, SECRET_KEY, {
-      expiresIn: "20m",
-    });
-  }
-  //put this back after testing
-  // const accessToken = jwt.sign({ role: role, sub: email }, SECRET_KEY, {
-  //   expiresIn: "15m",
-  // });
-  // const refreshToken = jwt.sign({ role: role, sub: email }, SECRET_KEY, {
-  //   expiresIn: "20m",
-  // });
+  const accessToken = jwt.sign({ role: role, sub: email }, SECRET_KEY, {
+    expiresIn: "15m",
+  });
+  const refreshToken = jwt.sign({ role: role, sub: email }, SECRET_KEY, {
+    expiresIn: "20m",
+  });
 
   return { accessToken, refreshToken };
 };
 const router = express.Router();
 router.get("/authorize", async (req: Request, res: Response) => {
   const authHeader = req.headers.authorization;
-  console.log("start")
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return res.status(401).json({
       error: "UNAUTHORIZED",
@@ -58,11 +38,9 @@ router.get("/authorize", async (req: Request, res: Response) => {
         Authorization: `Bearer ${token}`,
       },
     });
-    console.log("got fhict response")
     const exists = await userService.checkEmailExists(
       response.data.mail as string
     );
-    console.log("got db response")
     if (exists) {
       var role: string = "none";
       var email: string = "none";

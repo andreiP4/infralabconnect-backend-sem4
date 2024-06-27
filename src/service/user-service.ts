@@ -68,9 +68,11 @@ export class UserService {
         protocol,
       } = rows[0];
 
+      const dataCiphers1 = dataCiphers.replace(',', ':');
+
       const openvpnConfig =
         `dev ${devMode}\npersist-tun\npersist-key\n` +
-        `data-ciphers ${dataCiphers}\ndata-ciphers-fallback ${dataCiphersFallback}\n` +
+        `data-ciphers ${dataCiphers1}:${dataCiphersFallback}\ndata-ciphers-fallback ${dataCiphersFallback}\n` +
         `auth ${digest}\ntls-client\nclient\nresolv-retry infinite\n` +
         `remote 145.220.75.91 ${localPort} ${protocol.toLowerCase()}\nnobind\n` +
         `verify-x509-name "${description}" name\nauth-user-pass\nremote-cert-tls server\n` +

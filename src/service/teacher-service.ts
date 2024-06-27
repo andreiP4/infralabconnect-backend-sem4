@@ -335,7 +335,6 @@ export class TeacherService {
 
       fs.writeFileSync(filePath, csvData);
 
-      // Check if the file was written successfully
       if (!fs.existsSync(filePath)) {
         throw new Error("Error generating export file");
       }

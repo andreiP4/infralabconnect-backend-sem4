@@ -15,3 +15,5 @@ src/service/openvpn_config.ovpn
 
 # db connection
 db.ts
+
+coverage
