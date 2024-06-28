@@ -1,4 +1,4 @@
-# InfralabConnect Backend
+# InfralabConnect Backend.
 
 InfralabConnect is an IAM solution for students to obtain credentials for OpenVPN to access the InfraLab securely.
 
