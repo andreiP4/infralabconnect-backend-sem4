@@ -79,3 +79,11 @@ sudo chown -R gitlab-runner:gitlab-runner /home/gitlab-runner/builds/BGKvbrH3/0/
 ```
 
 For more information about the CI/CD pipeline, DB connection and environment variables, refer to the `Build and Implementation` document.
+
+
+#Another way of starting the application:
+sudo npm i
+sudo cp /var/www/backend/.env .
+sudo cp /var/www/backend/db.ts .
+sudo forever node dist/src/index.js
+sudo forever start dist/src/index.js
