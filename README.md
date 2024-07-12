@@ -83,7 +83,12 @@ For more information about the CI/CD pipeline, DB connection and environment var
 
 #Another way of starting the application:
 sudo npm i
+
 sudo cp /var/www/backend/.env .
+
 sudo cp /var/www/backend/db.ts .
+
 sudo forever node dist/src/index.js
+
 sudo forever start dist/src/index.js
+
