@@ -8,6 +8,7 @@ InfralabConnect is an IAM solution for students to obtain credentials for OpenVP
 
 - Node.js
 - MariaDB installed and running on your machine.
+MariaDB was not on the VM MYSQL was installed and set to autostart (ea-23-11)
 
 ## Step 1: Install Dependencies
 
